@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.vectordraw.app'
+    compileSdk 35
+    defaultConfig { applicationId 'com.vectordraw.app'; minSdk 29; targetSdk 35; versionCode 35; versionName '0.35.0'; testInstrumentationRunner 'com.vectordraw.app.PathfinderSmokeRunner' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+dependencies { implementation project(':core') }

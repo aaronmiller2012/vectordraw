@@ -1,0 +1,33 @@
+package com.vectordraw.app;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.*;
+import android.view.*;
+import android.widget.*;
+import java.util.Locale;
+import com.vectordraw.core.SliderRange;
+import java.util.function.*;
+
+/** Brush/style controls bind through value callbacks and never mutate the document. */
+final class BrushInspector {
+    private final Context context;
+    private final DoubleSupplier width;
+    private final DoubleConsumer setWidth;
+    private final IntSupplier color;
+    private final IntConsumer setColor;
+    private final Runnable sample;
+    BrushInspector(Context context,DoubleSupplier width,DoubleConsumer setWidth,IntSupplier color,IntConsumer setColor,Runnable sample){
+        this.context=context;this.width=width;this.setWidth=setWidth;this.color=color;this.setColor=setColor;this.sample=sample;
+    }
+    private int dp(float n){return Math.round(n*context.getResources().getDisplayMetrics().density);}
+    private void toast(String s){Toast.makeText(context,s,Toast.LENGTH_LONG).show();}
+    private LinearLayout form(){LinearLayout l=new LinearLayout(context);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),0,dp(20),dp(10));return l;}
+    void brushSize(){NumericSlider w=new NumericSlider(context,"Width (mm)",width.getAsDouble(),new SliderRange(.001,100,.001,SliderRange.Mapping.LOG));LinearLayout l=form();l.addView(w);new AlertDialog.Builder(context).setTitle("Brush size").setView(l).setPositiveButton("Apply",(d,i)->setWidth.accept(w.value())).setNegativeButton("Cancel",null).show();}
+    void brushOpacity(){NumericSlider s=new NumericSlider(context,"Opacity (%)",(color.getAsInt()>>>24)*100.0/255,new SliderRange(0,100,1,SliderRange.Mapping.LINEAR));LinearLayout l=form();l.addView(s);new AlertDialog.Builder(context).setTitle("Brush opacity").setView(l).setPositiveButton("Apply",(d,i)->setColor.accept((color.getAsInt()&0xffffff)|((int)Math.round(s.value()*255/100)<<24))).setNegativeButton("Cancel",null).show();}
+    void palette(){LinearLayout l=form();TextView readout=new TextView(context);readout.setText(colorReadout(color.getAsInt()));l.addView(readout);int[] colors={0xff000000,0xffffffff,0xffd53b36,0xffef9e35,0xffe3cc42,0xff379758,0xff348ab6,0xff554fa0,0xffb96691,0xff686868,0xff734c37,0xffb5c4c8};for(int k=0;k<3;k++){LinearLayout row=new LinearLayout(context);l.addView(row);for(int j=0;j<4;j++){final int v=colors[k*4+j];Button b=new Button(context);b.setBackgroundColor(v);b.setContentDescription(String.format(Locale.ROOT,"Color #%06X",v&0xffffff));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(48),1);lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(b,lp);b.setOnClickListener(x->{setColor.accept((color.getAsInt()&0xff000000)|(v&0xffffff));readout.setText(colorReadout(color.getAsInt()));});}}new AlertDialog.Builder(context).setTitle("Color").setView(l).setPositiveButton("Done",null).setNeutralButton("Color wheel",(d,i)->colorWheel()).setNegativeButton("Eyedropper",(d,i)->sample.run()).show();}
+    private static String colorReadout(int c){double[] q=com.vectordraw.core.ProductionTools.cmyk(c);return String.format(Locale.ROOT,"#%06X · RGB %d, %d, %d\nApprox. CMYK %.0f%% %.0f%% %.0f%% %.0f%% (not color managed)",c&0xffffff,(c>>>16)&255,(c>>>8)&255,c&255,q[0]*100,q[1]*100,q[2]*100,q[3]*100);}
+    private void colorWheel(){LinearLayout l=form();float[] hsv=new float[3];Color.colorToHSV(color.getAsInt(),hsv);TextView valueLabel=new TextView(context);EditText hex=new EditText(context);hex.setSingleLine(true);hex.setHint("RRGGBB");View swatch=new View(context);l.addView(swatch,new LinearLayout.LayoutParams(-1,dp(28)));Wheel wheel=new Wheel(hsv);l.addView(wheel,new LinearLayout.LayoutParams(-1,dp(205)));l.addView(valueLabel);SeekBar value=new SeekBar(context);value.setMax(1000);value.setProgress(Math.round(hsv[2]*1000));l.addView(value);l.addView(hex);Runnable update=()->{int rgb=Color.HSVToColor(hsv);swatch.setBackgroundColor(rgb);hex.setText(String.format(Locale.ROOT,"%06X",rgb&0xffffff));valueLabel.setText("Brightness "+Math.round(hsv[2]*100)+"%");wheel.invalidate();};wheel.changed=update;value.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int n,boolean user){if(user){hsv[2]=n/1000f;update.run();}}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});update.run();AlertDialog dialog=new AlertDialog.Builder(context).setTitle("Color wheel").setView(l).setPositiveButton("Apply",null).setNegativeButton("Cancel",null).setNeutralButton("Eyedropper",(d,i)->sample.run()).create();dialog.setOnShowListener(d->dialog.getButton(-1).setOnClickListener(v->{String h=hex.getText().toString().trim().replace("#","");if(!h.matches("[0-9A-Fa-f]{6}")){hex.setError("Enter six HEX digits");return;}setColor.accept((color.getAsInt()&0xff000000)|Integer.parseInt(h,16));dialog.dismiss();}));dialog.show();}
+    private class Wheel extends View{final float[] hsv;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);Runnable changed;Wheel(float[] hsv){super(context);this.hsv=hsv;setContentDescription("Hue and saturation wheel; HEX entry below");}float radius(){return Math.max(1,Math.min(getWidth(),getHeight())/2f-dp(12));}protected void onDraw(Canvas c){float x=getWidth()/2f,y=getHeight()/2f,r=radius();p.setStyle(Paint.Style.FILL);p.setShader(new SweepGradient(x,y,new int[]{Color.RED,Color.YELLOW,Color.GREEN,Color.CYAN,Color.BLUE,Color.MAGENTA,Color.RED},null));p.setColor(Color.WHITE);c.drawCircle(x,y,r,p);p.setShader(new RadialGradient(x,y,r,new int[]{Color.WHITE,0x00ffffff},null,Shader.TileMode.CLAMP));c.drawCircle(x,y,r,p);p.setShader(null);p.setColor(Color.argb(Math.round((1-hsv[2])*255),0,0,0));c.drawCircle(x,y,r,p);float a=(float)Math.toRadians(hsv[0]),mx=x+(float)Math.cos(a)*r*hsv[1],my=y+(float)Math.sin(a)*r*hsv[1];p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(3));p.setColor(Color.BLACK);c.drawCircle(mx,my,dp(7),p);p.setStrokeWidth(dp(1.5f));p.setColor(Color.WHITE);c.drawCircle(mx,my,dp(7),p);}
+        public boolean onTouchEvent(MotionEvent e){int a=e.getActionMasked();if(a==MotionEvent.ACTION_CANCEL)return true;if(a!=MotionEvent.ACTION_DOWN&&a!=MotionEvent.ACTION_MOVE&&a!=MotionEvent.ACTION_UP)return true;double x=e.getX()-getWidth()/2.0,y=e.getY()-getHeight()/2.0;hsv[0]=(float)((Math.toDegrees(Math.atan2(y,x))+360)%360);hsv[1]=(float)Math.min(1,Math.hypot(x,y)/radius());if(changed!=null)changed.run();if(a==MotionEvent.ACTION_UP)performClick();return true;}public boolean performClick(){super.performClick();return true;}}
+}

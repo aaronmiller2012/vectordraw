@@ -1,0 +1,23 @@
+package com.vectordraw.core;
+import java.io.*;import java.util.*;
+import static com.vectordraw.core.Geometry.*;import static com.vectordraw.core.Document.*;
+public final class ConstructionGate {
+    static int checks;static void check(boolean b){checks++;if(!b)throw new AssertionError("Construction check "+checks);}
+    static Shape line(V a,V b){return Shape.poly(Arrays.asList(a,b),false,0xff000000,0,1);}
+    static void near(V a,V b,double tol){check(a.distance(b)<=tol);}
+    static byte[] encode(Document d)throws IOException{ByteArrayOutputStream o=new ByteArrayOutputStream();Codec.write(d,o);return o.toByteArray();}
+    static String svg(Document d)throws IOException{StringWriter s=new StringWriter();Svg.write(d,s,false);return s.toString();}
+    static void reject(Runnable r){try{r.run();throw new AssertionError("Expected rejection");}catch(IllegalArgumentException|IllegalStateException e){checks++;}}
+    public static void main(String[] args)throws Exception{
+        Random r=new Random(8008);V origin=new V(0,0);Shape s=line(origin,new V(10,0));Document base=Document.fresh(false).shape(0,-1,s);
+        for(int i=0;i<1000;i++){V a=new V(r.nextDouble()*100,r.nextDouble()*100),b=a.add(new V(1+r.nextDouble()*20,1+r.nextDouble()*20)),c=new V(r.nextDouble()*100,r.nextDouble()*100);double angle=r.nextDouble()*360,scale=.5+r.nextDouble()*2;V d=Outline.transform(c.add(b.sub(a).mul(scale)),c,angle,origin);Construction.Transform t=Construction.align(a,b,c,d,true);near(t.map(a),c,1e-9);near(t.map(b),d,1e-9);Construction.Transform m=Construction.mirror(a,b);near(m.map(a),a,1e-9);near(m.map(b),b,1e-9);near(m.map(m.map(c)),c,1e-9);check(Math.abs(m.map(c).distance(a)-c.distance(a))<1e-9);Document dup=t.apply(base,0,true);check(dup.layers.size()==2&&dup.layers.get(0).shapes.get(0)==s);near(dup.layers.get(1).shapes.get(0).curves.get(0).d,t.map(new V(10,0)),1e-9);check(dup.construction.last==t);
+        Outline o=new Outline(Outline.Kind.FRENCH_CURVE,a,20,40,angle,5);Outline custom=Outline.custom(o.stamp(0xff000000,1));Outline moved=custom.at(c);for(int j=0;j<custom.curves.size();j++)near(moved.curves.get(j).at(.37),custom.curves.get(j).at(.37).add(c.sub(custom.center)),1e-9);Shape trace=custom.trace(.3,1.7,0xff000000,1);near(trace.curves.get(0).a,custom.point(.3),1e-9);near(trace.curves.get(trace.curves.size()-1).d,custom.point(1.7),1e-9);
+        Shape joined=Construction.join(s,line(new V(10.0001,0),new V(15,3)),.001);check(joined.curves.size()==2);near(joined.curves.get(0).d,joined.curves.get(1).a,0);near(joined.curves.get(1).d,new V(15,3),0);
+        }
+        for(int i=0;i<100;i++){double x=i*.17,y=i*.11;Shape a=line(new V(x-10,y),new V(x+10,y)),b=line(new V(x,y-10),new V(x,y+10));Intersections.Result found=Intersections.find(a,b,.001);check(!found.incomplete&&found.points.size()==1);near(found.points.get(0),new V(x,y),.001);check(Intersections.find(a,line(new V(x-10,y+1),new V(x+10,y+1)),.001).points.isEmpty());check(Intersections.find(a,a,.001).incomplete);}
+        Outline circle=new Outline(Outline.Kind.CIRCLE,origin,20,20,0,5);Intersections.Result hits=Intersections.find(circle.stamp(0xff000000,1),line(new V(-20,0),new V(20,0)),.001);check(!hits.incomplete&&hits.points.size()==2);for(V p:hits.points)check(Math.abs(Math.abs(p.x)-10)<.001&&Math.abs(p.y)<.001);
+        Construction c=base.construction.add("Reference",Arrays.asList(s,circle.stamp(0xff000000,1))).pivot(new V(25,30)).style(0x55443322,2.5,true).last(Construction.mirror(origin,new V(1,1)));Document d=base.construction(c);byte[] bytes=encode(d);Document copy=Codec.read(new ByteArrayInputStream(bytes));check(Arrays.equals(bytes,encode(copy)));check(copy.construction.folders.size()==1);near(copy.construction.pivot,new V(25,30),0);check(copy.construction.color==0x55443322&&copy.construction.thickness==2.5);check(svg(d).equals(svg(base)));check(d.paper(20,30).construction==c);check(LayerOps.duplicate(d,0).construction==c);check(c.folder(0,false).folders.get(0).visible==false&&c.folders.get(0).visible);for(int i=0;i<bytes.length;i++){try{Codec.read(new ByteArrayInputStream(Arrays.copyOf(bytes,i)));throw new AssertionError("Truncated file accepted");}catch(IOException expected){checks++;}}
+        reject(()->Construction.align(origin,new V(1,0),origin,new V(2,0),false));reject(()->Construction.mirror(origin,origin));reject(()->Construction.join(s,line(new V(30,0),new V(40,0)),.01));reject(()->c.style(0,0,true));
+        System.out.println("PASS: "+checks+" construction checks; 1,000 alignment/mirror/custom guide cases, joins, intersections, persistence, export exclusion, truncation.");
+    }
+}

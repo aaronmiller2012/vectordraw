@@ -1,0 +1,88 @@
+# VectorDraw 024 feature placement — navigation specification
+
+Baseline: uploaded VectorDraw 023 SourceKit (SHA-256 d78fe01941e78b03fd65ffbacb117591409b34cb0fefed421e676dbf63cfd5cd). The navigation patch is applied in daytime source release 024; no new APK has been built. Do not overwrite Hermes's concurrent UI work. Apply only if compatible; otherwise merge the intent method-by-method. Existing core, codec, exporters, preferences and geometry algorithms remain unchanged.
+
+## Primary feature homes and shortcuts
+
+| Home | Contents |
+|---|---|
+| Project | Gallery, new, open, editable save, canvas dimensions, backup/recovery, diagnostics |
+| Draw > Brushes | Five existing nibs, current settings, long-press per-nib presets |
+| Draw > Bézier path | Start/continue, finish open or closed, node editing shortcut, stroke/fill settings |
+| Draw > Shapes | Line, rectangle, ellipse (creates artwork) |
+| Draw > Stencils | Choose guide, trace/stamp, shared stencil library, saved project guides |
+| Draw > Fill | Object, enclosed region, connected boundary |
+| Draw > Erasers | Trim strokes, erase whole objects, erase filled areas |
+| Draw > Add text | Plain text, text on path |
+| Draw > Color & opacity | Color picker, opacity, eyedropper |
+| Draw > Pan | Canvas navigation |
+| Edit > Select & edit nodes | Select on canvas/by number, exact node coordinates, contour actions |
+| Edit > Paths & geometry | Pathfinder, cut/split (scissors/knife), join, offset, compound paths, contours |
+| Edit > Selected object | Transform, duplicate, move/copy to layer, delete |
+| Edit > Transform multiple paths | Existing multi-selection/transform flow |
+| Edit > Appearance | Linear/radial gradients, remove gradient, remove stroke from filled area |
+| Edit > Edit text | Modify or convert text to outlines |
+| Layers (persistent) | Manage, add, active layer options, transform, align/mirror, folders/masks, photo, live outline overlay |
+| Layers > Manage layers / active layer | Ordering, visibility, lock, blend, opacity, duplicate, rename, merge, clear/delete |
+| Layers > Align & mirror layers | Point picking, exact alignment, mirror, pivot, repeat transform |
+| Precision | Snap/constraints, measurements, outline guides, saved guides, intersections; linked tile editing only in linked projects |
+| View (persistent) | Dock visibility, canvas rotation, fit, grid, rulers, path numbers, input/toolbar settings |
+| Export | SVG, PNG, PDF, cutter SVG, layer separation/registration |
+| Options (persistent) | Active-tool-specific controls; Bézier finish actions, nib settings, nodes, guides, erasers, fills, transforms, linked tile, measurement and primitive controls |
+
+Shortcuts deliberately remain on the tool rail, layer rail, active-tool options and guide workflows. The old generic Precision Editing and Text & style drawers are removed. Editable project save is not an export format. The patch does not replace the existing brush rail with a compact single brush selector; Hermes can do that as part of the workspace overhaul.
+
+## Merge instructions
+
+1. Commit/checkpoint current Hermes work. Do not reset, checkout old 023, or force-apply to a changed Activity.
+2. From the repository root run `git apply --check /path/to/VectorDraw-FeaturePlacement-023.patch`.
+3. If clean, `git apply /path/to/VectorDraw-FeaturePlacement-023.patch`. If not clean, inspect patch and transfer the routes into current components. In particular preserve Hermes's newer layout, brush controls and any added feature handlers.
+4. Run `bash TEST_CORE.sh` and the current Android compile, lint, unit and instrumentation gates. Do not bypass gates or change release number just to merge.
+5. Test the following on phone or emulator before packaging. Use device screenshots and TalkBack; no purely static verification is a substitute.
+
+## Acceptance checks
+
+- From canvas, tap Layers; layer actions open. Hold is optional shortcut to toggle the dock; View includes a visible alternative. Test when both docks visible, both hidden, and only one hidden.
+- View toggles grid, rulers, path numbers, rotation and dock visibility without changing artwork. Finger drawing setting persists; changing snap settings cannot silently alter finger preference.
+- Draw > Shapes creates primitives; Draw > Stencils selects tracing guides. Active rail highlight matches the distinction.
+- Draw > Erasers clearly separates stroke trimming, whole-object deletion and filled area erasure. Preserve native/API and editable-layer validation.
+- Draw > Fill exposes all three operations and preserves editable-layer checks.
+- Edit > Paths exposes join, offset, compound paths, Pathfinder and scissors/knife. Preserve original callback behavior, stale selection checks and undo.
+- Select a node: find exact coordinates, contour actions, object transfer, gradient and text editing without visiting Precision. Test unavailable selections and locked layers.
+- Create unfinished Bézier path. Open Options and finish open/closed without losing anchors; browse drawers and cancel. Any action requiring draft disposal must ask explicitly. Test View toggles while draft exists.
+- In linked tile project verify linked edge editing, tile dimensions and no accidental manual-only actions. In manual canvas verify linked tile controls are absent from Precision.
+- Import photo through Layers; find position/opacity, filters and remove. Verify export excludes reference.
+- Save editable project through Project; export layer separation and registration marks through Export.
+- On 320/360/420dp, landscape and 200% font scaling, labels wrap or otherwise remain readable and touch targets usable. Existing ToolDrawer accessibility and sizing still require device qualification.
+
+## Design follow-through for Hermes (not implemented by this patch)
+
+- Add visible breadcrumb/back from nested drawers, returning to parent instead of canvas on Back. Limit routine features to one drawer level and advanced ones to two; avoid modal chains when selecting a real object is not required.
+- Add optional searchable tool index (synonyms: combine/union, trim/cut, opacity/transparency, stencil/trace, node/anchor); route to existing handlers, not duplicates. Keep primary hierarchy usable without search.
+- Context-sensitive affordances: show prerequisites in place (select a path, unlock layer, requires Android 14) instead of only toast after tap. Don't hide generally useful features solely because selection is empty; hide project-specific modes when irrelevant. Make destructive actions visually separate.
+- Make Bézier Finish and Close direct controls when a draft exists; active tool settings should be visible and not dependent on long press. Keep same draft lifecycle/undo logic.
+- Consolidate all brush nibs into a compact brush selector if it improves canvas width; preserve per-tip long press and visible settings. Use familiar icons plus labels, not icons alone.
+- Do not move actions just to fill a grid or introduce new top-level categories without evidence. Every new feature needs a canonical home and at most useful shortcuts.
+
+## Validation completed here
+
+- Java syntax parse of both edited files: PASS (JDK compiler parser; not Android type checking).
+- `git diff --check` and reverse patch applicability: PASS.
+- Existing 22 JVM suites and release inventory: PASS (949,733 reported checks in 023; see actual gate log). These exercise existing core algorithms, not Android navigation.
+- Android build, lint, runtime navigation, touch interactions, accessibility and device screenshots: NOT RUN (no Android SDK/Gradle in environment). No new APK produced, no assertion of UI qualification. The daytime source release is numbered 024.
+
+## Build 030 migration status
+
+Stable categories remain Project / Draw / Edit / Precision / Export. `EditorCommands` is the canonical catalog for the 56 migrated routes; existing indexed or parameterized actions are intentionally not yet centralized. Keep Edit > Appearance separate from Precision. See RELEASE-HISTORY-030.md for rationale and limitations. Use existing handlers and undo transactions rather than inventing duplicate implementations.
+
+## Build 031 layer dock (supersedes previous modal layer list)
+
+Layers toggles the nonmodal dock; the default is right with left brush rail. The explicit mirrored workspace setting is retained. Fixed add and options buttons flank a scrollable, top-to-bottom thumbnail stack. Visibility and lock are direct active-layer options; arrange retains explicit reorder commands. More opens the full layer tools drawer.
+
+## Build 033 simplification
+
+View places zoom, rotation, dock and display toggles on one sheet. Export exposes SVG, PNG background variants, PDF, cutter SVG and separation directly. Text creation/editing and gradient choices no longer require their former intermediate drawers. Precision exposes guide, reference-outline and intersection actions directly. Layer Options shows common actions in one sheet; More layer tools retains groups, masks, alignment and reference controls. Existing groups and project storage are unchanged.
+
+## Build 034 layer visibility
+
+The right dock exposes a direct active-layer Hide/Show action above Options. The same action remains in a long-pressed layer's options for nonactive layers. Both use the existing undoable layer change operation. The dock can still be collapsed via Layers.

@@ -1,0 +1,81 @@
+plugins { id 'java-library' }
+java { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
+ tasks.register('geometryGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.GeometryGate' }
+check.dependsOn geometryGate
+tasks.register('outlineLayerGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.OutlineLayerGate' }
+check.dependsOn outlineLayerGate
+tasks.register('drawInteractionGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.DrawInteractionGate' }
+check.dependsOn drawInteractionGate
+tasks.register('manualDrawingGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ManualDrawingGate' }
+check.dependsOn manualDrawingGate
+tasks.register('layerGestureGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.LayerGestureGate' }
+check.dependsOn layerGestureGate
+tasks.register('compositionGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.CompositionGate' }
+check.dependsOn compositionGate
+tasks.register('mediaGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.MediaGate' }
+check.dependsOn mediaGate
+tasks.register('constructionGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ConstructionGate' }
+check.dependsOn constructionGate
+tasks.register('precisionPickingGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.PrecisionPickingGate' }
+check.dependsOn precisionPickingGate
+tasks.register('pathEditingGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.PathEditingGate' }
+check.dependsOn pathEditingGate
+tasks.register('compoundPathGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.CompoundPathGate' }
+check.dependsOn compoundPathGate
+tasks.register('contourEditingGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ContourEditingGate' }
+check.dependsOn contourEditingGate
+tasks.register('precisionEditingGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.PrecisionEditingGate' }
+check.dependsOn precisionEditingGate
+
+tasks.register('inputPrecisionGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.InputPrecisionGate' }
+check.dependsOn inputPrecisionGate
+
+tasks.register('richDocumentGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.RichDocumentGate' }
+check.dependsOn richDocumentGate
+tasks.register('workspaceBackupGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.WorkspaceBackupGate' }
+check.dependsOn workspaceBackupGate
+
+tasks.register('editorReliabilityGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.EditorReliabilityGate' }
+check.dependsOn editorReliabilityGate
+
+tasks.register('workflowSafetyGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.WorkflowSafetyGate' }
+check.dependsOn workflowSafetyGate
+
+tasks.register('productionGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ProductionGate' }
+check.dependsOn productionGate
+
+tasks.register('finalArchitectureGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.FinalArchitectureGate' }
+check.dependsOn finalArchitectureGate
+
+tasks.register('mathematicalCorrectnessGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.MathematicalCorrectnessGate' }
+check.dependsOn mathematicalCorrectnessGate
+
+tasks.register('brushPresetGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.BrushPresetGate' }
+check.dependsOn brushPresetGate
+
+tasks.register('contextToolsGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ContextToolsGate' }
+check.dependsOn contextToolsGate
+
+tasks.register('workspaceLayoutGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.WorkspaceLayoutGate' }
+check.dependsOn workspaceLayoutGate
+
+tasks.register('pressPolicyGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.PressPolicyGate' }
+check.dependsOn pressPolicyGate
+
+tasks.register('objectEditingGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ObjectEditingGate' }
+check.dependsOn objectEditingGate
+
+tasks.register('documentCapacityGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.DocumentCapacityGate' }
+check.dependsOn documentCapacityGate
+
+tasks.register('editorCommandsGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.EditorCommandsGate' }
+check.dependsOn editorCommandsGate
+
+tasks.register('objectHandlesGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ObjectHandlesGate' }
+check.dependsOn objectHandlesGate
+
+tasks.register('sliderRangeGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.SliderRangeGate' }
+check.dependsOn sliderRangeGate
+
+tasks.register('viewportIndexGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ViewportIndexGate' }
+check.dependsOn viewportIndexGate

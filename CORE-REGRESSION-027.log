@@ -1,0 +1,27 @@
+PASS release inventory: build 027; core independent; gate runners aligned
+PASS: 229519 checks; 3,000 randomized rectangular p1 tiles; seam coincidence, closure, envelope, 10,000 sampled coverage points, codec truncation, SVG XML and dimensions.
+PASS: 44396 outline/layer checks; 2,000 randomized guides, trace continuity, nearest points, wrap, inverse rotations, editable merge, SVG equivalence, locked/hidden guards, codec.
+PASS: 54109 interaction geometry checks; 2,000 two-finger similarity transforms, stamp/fill, layer reflection/scale, opacity and v1 migration.
+PASS: 164727 manual drawing checks; 500 randomized pressure strokes per nib, opacity, cubic erasure, 300 randomized swept cuts, fill/closure, layer guards, native/SVG persistence.
+PASS: 68133 layer gesture checks; 2,000 randomized transforms, inverse, fixed pivot, layer isolation, invalid gestures, duplicate/persistence and outline topology.
+PASS: 1090 composition checks; all 16 modes, opacity, layer edits, legacy v2, malformed mode rejection, SVG CSS, merge safety.
+PASS: 15355 media/artboard checks; 1,000 randomized dimensions, fit, immutable assets, metadata, legacy v3, truncation, SVG excludes reference.
+PASS: 17046 construction checks; 1,000 alignment/mirror/custom guide cases, joins, intersections, persistence, export exclusion, truncation.
+PASS: 26022 precision picking checks; 2,000 alignment and tangent joins, stale session guards, nearest anchors and implicit closing-edge intersections.
+PASS PathEditingGate: 59021 checks (scissors, contour protection, connected boundary fill)
+PASS CompoundPathGate: 6973 checks (holes, islands, fill rules, mirror, migration, limits, codec and SVG)
+PASS ContourEditingGate: 3550 checks (selection, handles, repeated instances, make/release, fill rules, reverse, scissors, stencil, codec and SVG)
+PASS PrecisionEditingGate: 1551 checks (region arrangements, holes, open boundaries, sweep, knife masks, transforms and rotated view mapping)
+PASS InputPrecisionGate: 65688 checks (bounded smoothing, pressure/tilt, preview limits, guides, rulers, stencil migration and library operations)
+PASS RichDocumentGate: 4128 checks (v6 migration, rich transforms, gradients, text metadata, nested groups, clipping, SVG, PNG dimensions and resolution chunk)
+PASS workspace backup: 3274 assertions
+PASS editor reliability: 4598 assertions
+PASS workflow safety: 1811 assertions
+PASS production engineering: 13702 checks
+Codec fuzz: 181 valid mutations; 1019 safely rejected
+PASS final architecture: 5298 checks
+PASS mathematical correctness: 156700 checks (audit reproductions, sweep, exact-ray containment, isolated line roots, extrema, nearest, arc-length bracket, export pitch, float collapse and randomized invariants)
+PASS BrushPresetGate: 3042 checks
+ContextToolsGate PASS: 36035 checks
+WorkspaceLayoutGate PASS: 25423 checks
+PressPolicyGate PASS: 840581 checks
