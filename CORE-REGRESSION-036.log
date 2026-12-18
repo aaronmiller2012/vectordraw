@@ -1,4 +1,3 @@
-Git checkout: 07a499b3047fbf68e1a9abb1131438326edd8f4d
 PASS release inventory: build 036; core independent; gate runners aligned
 PASS source archive integrity: 0000000000000000000000000000000000000001
 PASS source integrity: valid archive accepted; six invalid cases rejected
@@ -23,7 +22,7 @@ PASS workflow safety: 1811 assertions
 PASS production engineering: 13702 checks
 Codec fuzz: 181 valid mutations; 1019 safely rejected
 PASS final architecture: 5298 checks
-PASS mathematical correctness: 156700 checks (audit reproductions, sweep, exact-ray containment, isolated line roots, extrema, nearest, arc-length bracket, export pitch, float collapse and randomized invariants)
+PASS mathematical correctness: 156733 checks (audit reproductions, sweep, exact-ray containment, isolated line roots, extrema, nearest, arc-length bracket, export pitch, float collapse and randomized invariants)
 PASS BrushPresetGate: 3042 checks
 ContextToolsGate PASS: 37699 checks
 WorkspaceLayoutGate PASS: 28097 checks

@@ -15,6 +15,7 @@ Based on build-036 (0da884e, the 035 line plus a marquee that only picked the to
 | Select marquee | Picked only the topmost object ("using topmost") | Selects every editable object whose outline enters the box. The group can be dragged, scaled and rotated with the same handles, duplicated, deleted, transformed numerically, or aligned and distributed (8 modes). "Add objects to selection (tap)" toggles membership. Each edit is one undo step |
 | Pathfinder operands | Numbered sliders only | Fills in A (back) and B (front) from a two-object selection |
 | Stale notice | "VectorDraw 022" message at startup | Removed |
+| Chained shape edits on Android 14+ | Offset, and any operation whose operand is an earlier native result, failed with "Distinct control points collapse at Pathfinder float precision". The result's float-rounded points met the next operand's exactly computed points | The guard rejects only collapses within one operand: a feature smaller than float precision. A point that coincides with the other operand's point is passed to Skia as one shared vertex. MathematicalCorrectnessGate reproduces the failure |
 
 ## Verification
 
@@ -29,6 +30,11 @@ Based on build-036 (0da884e, the 035 line plus a marquee that only picked the to
   - Checks circle-arc points 0.02 mm either side of the boundary.
   - Checks PNG and PDF for holes, transparency and page size.
   - Checks that a repeat export paints every cell.
+- GitHub Actions (public repository, commit 6853f4c):
+  - core and build jobs passed.
+  - The API 29 emulator passed all 179 runner checks through the Android 10–13 fallback.
+  - The API 35 emulator found the chained-edit defect above; the fix is in the following commit.
+- The CI workflow had never run before. Its SDK setup failed on the unpublished legacy `tools` package; it now installs platform-tools only. The emulator gate also checks which geometry engine each API level used.
 - SM-T510, LineageOS 20 GSI, Android 13 (API 33), touch only, first 036 build:
   - Finger strokes draw.
   - A locked layer blocks drawing with a message.

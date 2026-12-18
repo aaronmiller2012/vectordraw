@@ -11,6 +11,8 @@ public final class MathematicalCorrectnessGate {
     private static void check(boolean ok,String name){checks++;if(!ok)throw new AssertionError(name+" (check "+checks+")");}
     private static void near(double a,double b,double eps,String name){check(Math.abs(a-b)<=eps,name+": "+a+" vs "+b);}
     private static V v(double x,double y){return new V(x,y);}
+    /** Coordinate as Android 14+ returns it from a native result: rounded through float relative to the op origin. */
+    private static V floatRead(V p,V o){return new V((float)(p.x-o.x)+o.x,(float)(p.y-o.y)+o.y);}
     private static Shape open(Cubic c){return new Shape(Collections.singletonList(c),false,0xff000000,0,1);}
     private static void reject(Runnable r,String name){try{r.run();throw new AssertionError("Accepted "+name);}catch(IllegalArgumentException expected){checks++;}}
     private static Cubic parabola(double center,double delta){double k=center*center+delta;return new Cubic(v(0,k),v(1./3,k-2*center/3),v(2./3,k-4*center/3+1./3),v(1,k-2*center+1));}
@@ -34,7 +36,9 @@ public final class MathematicalCorrectnessGate {
         Cubic nonlinearLine=new Cubic(v(0,0),v(0,0),v(0,0),v(8,0));RichStyle.Arc nonlinearArc=new RichStyle.Arc(Collections.singletonList(nonlinearLine));near(nonlinearArc.frame(4)[0].x,4,1e-10,"nonuniform line parameter inversion");
         ExportSizing.RasterPlan small=ExportSizing.rasterPlan(1,1.2,72);check(small.width==3&&small.height==4,"pixel rounding up");near(small.scale()*1000/small.ppm,1,0,"same pitch for render and metadata");near(ExportSizing.pdfActualMm(100),100.18888888888889,1e-12,"disclosed PDF rounding");
         byte[] header={(byte)137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,3,0,0,0,4,8,6,0,0,0,0,0,0,0};ByteArrayOutputStream bytes=new ByteArrayOutputStream();OutputStream png=ExportSizing.pngResolution(bytes,small.ppm);png.write(header);png.flush();DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes.toByteArray(),33,21));check(in.readInt()==9&&in.readInt()==0x70485973,"pHYs chunk");check(in.readInt()==small.ppm&&in.readInt()==small.ppm,"square pixel metadata");
-        Shape big=Shape.poly(Arrays.asList(v(0,0),v(4000,0),v(4000,10),v(0,10)),true,0,ink,1);Shape tiny=Shape.poly(Arrays.asList(v(4000,0),v(4000.00001,0),v(4000.00001,1),v(4000,1)),true,0,ink,1);reject(()->TopologySafety.requireDistinctFloatPoints(big,tiny,v(0,0)),"float collapse");TopologySafety.requireDistinctFloatPoints(big,big,v(0,0));checks++;
+        Shape big=Shape.poly(Arrays.asList(v(0,0),v(4000,0),v(4000,10),v(0,10)),true,0,ink,1);Shape tiny=Shape.poly(Arrays.asList(v(4000,0),v(4000.00001,0),v(4000.00001,1),v(4000,1)),true,0,ink,1);reject(()->TopologySafety.requireDistinctFloatPoints(big,tiny,v(0,0)),"float collapse");reject(()->TopologySafety.requireDistinctFloatPoints(tiny,big,v(0,0)),"float collapse in first operand");TopologySafety.requireDistinctFloatPoints(big,big,v(0,0));checks++;
+        // Chained native edits (offset, multi-mask erase): a result read back through float meets the next operand's exactly computed corner arc.
+        for(double r:new double[]{.5,1,2,7.3})for(int turn=0;turn<4;turn++){V p0=v(0,0),p1=v(20,0),p2=turn%2==0?v(20,20):v(37.5,13.25);Shape c1=PrecisionEdit.capsule(p0,p1,r),c2=PrecisionEdit.capsule(p1,p2,r);V o=v(c1.bounds().minX,c1.bounds().minY);Shape read=c1.map(c->new Cubic(floatRead(c.a,o),floatRead(c.b,o),floatRead(c.c,o),floatRead(c.d,o)),c1.width);V o2=v(Math.min(read.bounds().minX,c2.bounds().minX),Math.min(read.bounds().minY,c2.bounds().minY));TopologySafety.requireDistinctFloatPoints(read,c2,o2);TopologySafety.requireDistinctFloatPoints(c2,read,o2);checks+=2;}
         check(PolygonSafety.orientation(v(0,0),v(1,1),v(2,2))==0,"exact collinear orientation");check(PolygonSafety.orientation(v(0,0),v(1,1),v(2,Math.nextUp(2.)))>0,"near collinear orientation");
         Random random=new Random(21021);
         for(int i=0;i<600;i++){
