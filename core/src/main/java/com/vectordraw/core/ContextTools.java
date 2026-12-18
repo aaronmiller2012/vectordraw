@@ -14,7 +14,7 @@ public final class ContextTools {
         PICK("Select by number"), COORDINATES("Node coordinates"), OBJECT("Object actions"), CONTOUR("Contour actions"),
         ERASER("Eraser size"), ERASER_KIND("Eraser type"), FILL_KIND("Fill type"),
         STENCIL("Stencil options"), SNAP("Snap settings"),
-        TRANSFORM("Transform options"), TILE("Tile options"), MEASURE("Measure options"), CLEAR_MEASURE("Clear measure"),
+        TRANSFORM("Transform options"), MEASURE("Measure options"), CLEAR_MEASURE("Clear measure"),
         ROTATE_VIEW("Rotate view"), FIT("Fit canvas"), RETURN_BRUSH("Return to brush"),
         LAYER("Layer options"), MOVE_OBJECT("Transform"), DUPLICATE_OBJECT("Duplicate"), CLEAR_SELECTION("Deselect"), SELECT_NODES("Edit nodes"), TOOLS("Choose tool");
         public final String label;
@@ -42,7 +42,6 @@ public final class ContextTools {
             case "Fill": case "Region fill": return list(a(Command.COLOR),a(Command.FILL_KIND));
             case "Line": case "Rect": case "Ellipse": return list(a(Command.STYLE),a(Command.COLOR),a(Command.SNAP));
             case "Trace": return list(a(Command.STENCIL),a(Command.COLOR),a(Command.STYLE));
-            case "Edge": return list(a(Command.TILE,repeat),a(Command.SNAP));
             case "Move layer": return list(a(Command.TRANSFORM),a(Command.LAYER));
             case "Align points": return list(a(Command.RETURN_BRUSH));
             case "Measure distance": case "Measure angle": return list(a(Command.MEASURE),a(Command.CLEAR_MEASURE));

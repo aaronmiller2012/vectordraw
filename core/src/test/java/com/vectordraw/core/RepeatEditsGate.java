@@ -174,11 +174,39 @@ public final class RepeatEditsGate {
         rejects(() -> RepeatEdits.expand(Document.fresh(false)), "expand a manual drawing");
         ok(RepeatEdits.expandedObjects(Document.fresh(false)) == 0, "manual drawing has nothing to expand");
 
+        // Build 038: tessellation projects were removed; an older tessellation file opens as an ordinary drawing that looks the same.
+        Document ordinary = Document.fresh(false);
+        ok(RepeatEdits.asDrawing(ordinary) == ordinary, "an ordinary drawing opens unchanged");
+        try {
+            java.io.ByteArrayOutputStream saved = new java.io.ByteArrayOutputStream();
+            Codec.write(linked, saved);
+            Document legacy = Codec.read(new java.io.ByteArrayInputStream(saved.toByteArray()));
+            ok(legacy.repeat, "fixture is a saved tessellation");
+            Document opened = RepeatEdits.asDrawing(legacy);
+            ok(!opened.repeat && shapes(opened).size() == drawn, "older tessellation opens with every drawn copy: " + drawn);
+            for (int k = 0; k < drawn; k++) {
+                Bounds want = shapes(expanded).get(k).bounds(), got = shapes(opened).get(k).bounds();
+                ok(Math.abs(want.minX - got.minX) < 1e-9 && Math.abs(want.maxY - got.maxY) < 1e-9, "converted copy " + k + " in place");
+            }
+            java.io.ByteArrayOutputStream again = new java.io.ByteArrayOutputStream();
+            Codec.write(opened, again);
+            Document reread = Codec.read(new java.io.ByteArrayInputStream(again.toByteArray()));
+            ok(!reread.repeat && shapes(reread).size() == drawn, "converted drawing saves and reopens as an ordinary drawing");
+        } catch (java.io.IOException e) {
+            throw new AssertionError("codec round trip", e);
+        }
+        List<Shape> many = new ArrayList<>();
+        for (int k = 0; k < 1200; k++) many.add(line(5 + k * .02, 5, 5 + k * .02, 6));
+        Document huge = tess(many.toArray(new Shape[0]));
+        ok(RepeatEdits.expandedObjects(huge) > MAX_DOCUMENT_OBJECTS, "large fixture: " + RepeatEdits.expandedObjects(huge) + " drawn objects");
+        try { RepeatEdits.asDrawing(huge); ok(false, "too-large tessellation must not open"); }
+        catch (IllegalArgumentException e) { ok(e.getMessage().contains("too large to open as a drawing"), "too-large tessellation is refused with a reason"); }
+
         // Hidden or locked layers stay protected.
         Document locked = motif.layer(0, motif.layers.get(0).metadata("Artwork", true, true));
         rejects(() -> RepeatEdits.erase(locked, 0, Arrays.asList(v(3, 3), v(4, 4)), 1, .001, true), "locked layer erase");
         rejects(() -> RepeatEdits.fill(locked, 0, v(3, 3), RED, 0), "locked layer fill");
         rejects(() -> RepeatEdits.regionFill(locked, 0, v(3, 3), RED), "locked layer region fill");
-        System.out.println("PASS RepeatEditsGate: " + checks + " checks (instance mapping, seam-crossing erase, object erase, fill stacking, region fill on wavy tiles, scissors, knife, alignment on copies, expand, layer guards)");
+        System.out.println("PASS RepeatEditsGate: " + checks + " checks (instance mapping, seam-crossing erase, object erase, fill stacking, region fill on wavy tiles, scissors, knife, alignment on copies, expand, older tessellations open as drawings, layer guards)");
     }
 }

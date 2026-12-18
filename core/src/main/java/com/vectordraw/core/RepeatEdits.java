@@ -357,11 +357,19 @@ public final class RepeatEdits {
      * origin. Layer names, visibility, locks, opacity, blend, folders and clips are kept; clips are moved with the page.
      * Construction guides and the tile definition are not carried over; undo restores the linked repeat.
      */
+    /**
+     * Build 038 removed tessellation projects. An older tessellation file opens as an ordinary drawing that looks the same:
+     * every drawn copy becomes an independent object. Drawings that are not tessellations are returned unchanged.
+     */
+    public static Document asDrawing(Document d) {
+        return d.repeat ? expand(d) : d;
+    }
+
     public static Document expand(Document d) {
-        if (!d.repeat) throw new IllegalStateException("Expand repeat needs a tessellation project");
-        if (d.width() > 5000 || d.height() > 5000) throw new IllegalArgumentException("Expanded page would exceed 5000 mm; reduce rows or columns first");
+        if (!d.repeat) throw new IllegalStateException("Not a tessellation");
+        if (d.width() > 5000 || d.height() > 5000) throw new IllegalArgumentException("This tessellation is too large to open as a drawing: its page exceeds 5000 mm");
         int total = expandedObjects(d);
-        if (total > MAX_DOCUMENT_OBJECTS) throw new IllegalArgumentException("Expanded repeat would have " + total + " objects (limit " + MAX_DOCUMENT_OBJECTS + "); reduce rows or columns first");
+        if (total > MAX_DOCUMENT_OBJECTS) throw new IllegalArgumentException("This tessellation is too large to open as a drawing: " + total + " objects (limit " + MAX_DOCUMENT_OBJECTS + ")");
         V origin = new V(d.x(), d.y());
         List<Layer> layers = new ArrayList<>();
         for (Layer l : d.layers) {

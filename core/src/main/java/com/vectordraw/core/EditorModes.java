@@ -26,7 +26,6 @@ public final class EditorModes {
             case "Select": return "Select object";
             case "Node": return "Edit contour nodes";
             case "Trace": return "Trace stencil";
-            case "Edge": return "Edit linked edges";
             case "Fill": return "Fill object";
             case "Region fill": return "Fill enclosed region";
             case "Erase": return "Trim open strokes";

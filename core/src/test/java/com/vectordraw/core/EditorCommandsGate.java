@@ -8,7 +8,7 @@ public final class EditorCommandsGate {
         Set<Id> mapped=EnumSet.noneOf(Id.class);
         for(ContextTools.Command c:ContextTools.Command.values())check(mapped.add(contextual(c)));
         for(Id id:Id.values())check(!id.label.isEmpty()&&!id.icon.isEmpty()&&!id.home.isEmpty());
-        String[] modes={"Pencil","Pen","Select","Node","Edge","Pan"};
+        String[] modes={"Pencil","Pen","Select","Node","Pan"};
         for(String mode:modes)for(int n=0;n<=5;n++)for(int bits=0;bits<128;bits++){
             boolean selected=(bits&1)!=0,handle=(bits&2)!=0,repeat=(bits&4)!=0,locked=(bits&8)!=0,clip=(bits&16)!=0,history=(bits&32)!=0,objects=(bits&64)!=0;
             String block=locked?"Locked":null,unclipped=locked?"Locked":clip?"Clipped":null;
@@ -21,7 +21,6 @@ public final class EditorCommandsGate {
             for(Id id:new Id[]{Id.MOVE_OBJECT,Id.DUPLICATE_OBJECT,Id.DELETE_OBJECT,Id.OBJECT})check((unavailable(id,s)==null)==(selected&&!locked&&!clip));
             check((unavailable(Id.CLEAR_SELECTION,s)==null)==selected);
             check((unavailable(Id.DISCARD,s)==null)==(n>0));
-            check((unavailable(Id.TILE,s)==null)==repeat);
             check((unavailable(Id.UNDO,s)==null)==history);
             check((unavailable(Id.REDO,s)==null)==history);
             check(unavailable(Id.SELECT_NODES,s)==null&&unavailable(Id.SAMPLE,s)==null);
