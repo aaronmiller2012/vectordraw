@@ -60,7 +60,7 @@ States: working, partial, missing, broken, blocked. Testing status is in the nex
 
 - **S Pen:** no stylus hardware was available, so VD-06 is blocked.
 - **Release signing:** no release key is configured, so only debug-signed APKs are produced. Adding release signing needs the owner's keystore outside the repository.
-- **Emulator:** not usable on this host (memory). CI still runs emulator gates on GitHub when the branch is pushed. dev-037 has not been pushed.
+- **Emulator:** not usable on this host (memory). GitHub CI run 50377402248 on dev-037 (e313925) passed all four jobs: core, build, and emulators on API 29 (Path.approximate fallback) and API 35 (exact cubics), 180 runner checks each.
 - **Not run on hardware:** 17 acceptance items. They are listed in ACCEPTANCE-RESULTS-037.md.
 
 ## Continuation note
@@ -74,8 +74,7 @@ States: working, partial, missing, broken, blocked. Testing status is in the nex
     - Test APK, then `nohup am instrument -w com.vectordraw.app.test/com.vectordraw.app.PathfinderSmokeRunner > /data/local/tmp/x.txt &`
   - UI helpers: `/home/aaron/VectorDraw-builds/.vd-tools/vd.sh`.
 - **Next actions, in order:**
-  1. Push `dev-037` so GitHub CI runs the API 29 and 35 emulator gates (waiting on the owner's go-ahead).
-  2. Run the not-run VD items on the tablet, starting with VD-31 SVG and VD-33 PDF export from the UI.
-  3. Add selection-level align/mirror/repeat-last, and surface Align & mirror higher than Layer options → More.
-  4. Keep the node loupe clear of the linked edge (`NodeLoupe.java`).
-  5. Region fill: skip, or offer recolouring, when the face already has an identical fill.
+  1. Run the not-run VD items on the tablet, starting with VD-31 SVG and VD-33 PDF export from the UI.
+  2. Add selection-level align/mirror/repeat-last, and surface Align & mirror higher than Layer options → More.
+  3. Keep the node loupe clear of the linked edge (`NodeLoupe.java`).
+  4. Region fill: skip, or offer recolouring, when the face already has an identical fill.

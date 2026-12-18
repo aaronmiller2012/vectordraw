@@ -28,6 +28,7 @@ Based on build 036 (b6aad5d). Application ID is unchanged: `com.vectordraw.app`,
   - The instrumentation runner passed 180 checks.
   - The installed upgrade kept app data.
   - Workflows are recorded in DEVICE-TEST-EVIDENCE-037/ and ACCEPTANCE-RESULTS-037.md.
+- GitHub Actions run 50377402248 (dev-037, e313925): core, build, and emulator API 29 and API 35 jobs passed. The runner passed 180 checks on each emulator, using the fallback on API 29 and exact cubics on API 35.
 - Defect found on hardware and fixed: region fill in a tessellation gave no result (screenshot 03). Reproduced on the desktop from the tablet's own `current.vdraw`. Causes:
   - the edge budget;
   - a retraced stroke end.
