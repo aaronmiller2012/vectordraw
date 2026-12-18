@@ -62,7 +62,9 @@ public class PathfinderSmokeRunner extends Instrumentation {
         String name="brush-preset-smoke-"+java.util.UUID.randomUUID();android.content.Context context=getTargetContext();android.content.SharedPreferences prefs=context.getSharedPreferences(name,android.content.Context.MODE_PRIVATE);
         try{EditorPreferences preferences=new EditorPreferences(prefs);BrushPreset legacy=new BrushPreset(.8,.6,.2,.03);preferences.initBrushes(legacy);for(Brush.Tip t:Brush.Tip.values())check(preferences.brush(t).same(legacy));BrushPreset ink=new BrushPreset(2.3,.95,.4,.1);preferences.writeBrush(Brush.Tip.INK,ink);EditorPreferences reopened=new EditorPreferences(prefs);reopened.initBrushes(BrushPreset.defaults());check(reopened.brush(Brush.Tip.INK).same(ink));check(reopened.brush(Brush.Tip.ROUND).same(legacy));
             runOnMainSync(()->{android.widget.LinearLayout rail=new android.widget.LinearLayout(context);android.widget.Button brush=new android.widget.Button(context),nodes=new android.widget.Button(context);brush.setText("Brushes");brush.setTag("brush-group");nodes.setText("Nodes");rail.addView(brush);rail.addView(nodes);EditorChrome.updateToolRail(rail,"Pencil",Brush.Tip.INK);check(brush.isSelected()&&!nodes.isSelected()&&brush.getText().toString().contains("Ink"));EditorChrome.updateToolRail(rail,"Node",Brush.Tip.TECHNICAL);check(!brush.isSelected()&&nodes.isSelected());});
-        }finally{context.deleteSharedPreferences(name);}
+        }finally{prefs.edit().clear().commit();context.deleteSharedPreferences(name);}
+        // EditorPreferences saves with apply(); without the synchronous commit above, a queued write recreated the deleted file in the app's data.
+        check(!new java.io.File(context.getDataDir(),"shared_prefs/"+name+".xml").exists());
     }
     private static int alpha(android.graphics.Bitmap b,double mmX,double mmY,double pxPerMm,double left,double top){return b.getPixel((int)Math.floor(left+mmX*pxPerMm),(int)Math.floor(top+mmY*pxPerMm))>>>24;}
     /** Representative artwork: a filled compound path with a hole plus a stroked open path; transparency, hole and size checked in PNG and PDF. */

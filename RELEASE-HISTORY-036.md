@@ -16,6 +16,7 @@ Based on build-036 (0da884e, the 035 line plus a marquee that only picked the to
 | Pathfinder operands | Numbered sliders only | Fills in A (back) and B (front) from a two-object selection |
 | Stale notice | "VectorDraw 022" message at startup | Removed |
 | Chained shape edits on Android 14+ | Offset, and any operation whose operand is an earlier native result, failed with "Distinct control points collapse at Pathfinder float precision". The result's float-rounded points met the next operand's exactly computed points | The guard rejects only collapses within one operand: a feature smaller than float precision. A point that coincides with the other operand's point is passed to Skia as one shared vertex. MathematicalCorrectnessGate reproduces the failure |
+| Instrumentation cleanup | The brush-preset check deleted its temporary preferences file while `apply()` writes were still queued. The file reappeared in the app's data on the tablet | The check commits synchronously before deleting, then verifies the file is gone (180 runner checks) |
 
 ## Verification
 
@@ -42,13 +43,26 @@ Based on build-036 (0da884e, the 035 line plus a marquee that only picked the to
   - Pathfinder Subtract produced the expected curved result preview.
   - No crashes in logcat during these steps.
   - Screenshots are in DEVICE-TEST-EVIDENCE-036/.
+- SM-T510, same device, build 40b1b05 (screenshots 07–29 in DEVICE-TEST-EVIDENCE-036/):
+  - Instrumentation runner: 180 checks passed through the Path.approximate fallback on API 33.
+  - Multi-select:
+    - A marquee selected 4 objects on two layers and left out a line outside the box.
+    - Group move, proportional scale about the centre and rotation each moved all four objects. One Undo reverted the whole rotation.
+    - Align left edges moved the ellipse to the selection's left edge.
+  - Edge tool:
+    - Tapping an edge added a node, and the opposite edge gained the same node.
+    - Dragging the node moved the linked edge exactly one tile height away, and the neighbouring tiles updated live.
+    - The loupe showed the point and its coordinates during the drag.
+    - Remove node and Make smooth worked from the node menu.
+    - Dragging a handle on the linked copy moved the original edge.
+    - Add tile outline to layer repeated seamlessly across the 3×3 grid.
+  - No fatal exceptions or ANRs in logcat.
 
 ## Limits
 
 - On API 29–33, shape-operation results and converted text are straight segments within 0.005 mm, not cubics.
 - Not yet run on hardware:
   - S Pen pressure and tilt: the S22 Ultra was unavailable.
-  - Instrumentation runner on the tablet, multi-select and the Edge tool: the tablet's wireless ADB stopped accepting connections partway through.
 - The emulator could not be used: the host was memory-starved and the emulator crashed.
 - No release signing configuration exists, so only the debug-signed APK is produced. The optimized release variant is built only for lint.
 - PDF pages still round up to whole points.
