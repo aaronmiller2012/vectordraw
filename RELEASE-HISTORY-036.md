@@ -1,0 +1,48 @@
+# VectorDraw 036 — touch-first drawing, Android 13 shape operations, linked tile edges, multi-select
+
+Based on build-036 (0da884e, the 035 line plus a marquee that only picked the topmost object). Application ID unchanged: `com.vectordraw.app`, version 0.36.0 (code 36), debug signing key unchanged from the installed 0.35.0. Codec v8 is written only when a tile has custom edges; every other document is still written as v7.
+
+## Changes
+
+| Area | Before (0da884e) | 036 |
+|---|---|---|
+| Finger drawing | Off by default, so on the SM-T510 (no stylus) a finger stroke with a brush panned the canvas | Defaults on when no stylus is present (`InputHardware`). A "Touch draws / Touch pans" toggle is on the tool rail, and the setting is remembered |
+| Layer dock | Moved to the left when the brush rail was on the right; no per-row eye/lock buttons | Always on the right, open by default, 104 dp wide on tablets. Each row has an eye and a lock button. Collapsed tool/layer state persists |
+| Shape operations on Android 10–13 | Pathfinder, text-to-outline, erase/split/offset fills disabled below API 34 | `Path.op` results are read through `Path.approximate` with 0.005 mm straight segments. The toast and release notes say so. Exact cubics remain on API 34+ |
+| Geometry preview dialog | Preview filled the dialog and pushed Commit/Cancel off-screen on the tablet | Preview limited to 320 dp or a third of the screen height |
+| Tessellation edges | Top/left edges were one bend each | Edges can be multi-node paths with fixed corners; the opposite edge is an exact translation. Edit any copy; tap to add a node; tap a node to remove or smooth it; reset to simple edges; "Add tile outline to layer" |
+| Node loupe | Drawn in a far corner | Drawn just above the edited point, flipping below near the top; also used by the Edge tool |
+| Select marquee | Picked only the topmost object ("using topmost") | Selects every editable object whose outline enters the box. The group can be dragged, scaled and rotated with the same handles, duplicated, deleted, transformed numerically, or aligned and distributed (8 modes). "Add objects to selection (tap)" toggles membership. Each edit is one undo step |
+| Pathfinder operands | Numbered sliders only | Fills in A (back) and B (front) from a two-object selection |
+| Stale notice | "VectorDraw 022" message at startup | Removed |
+
+## Verification
+
+- `bash BUILD_ANDROID.sh` (GRADLE = Gradle 8.10.2, JDK 21) passed. That covers VERIFY_SOURCE, TEST_CORE (33 suites, see CORE-REGRESSION-036.log), `:core:check`, `lintDebug`, `lintRelease`, `assembleDebug` and `assembleDebugAndroidTest`.
+- Lint reports warnings only; none come from files added or changed in 036.
+- New JVM gates:
+  - **FlattenedPathGate** (17 checks): contour breaks, holes, tiny segments, limits.
+  - **TessellationEdgeGate** (9,677 checks): 400 random multi-node tiles. Worst seam gap 1.1e-13 mm; the area always equals w·h. It also covers a 3×3 outline document and its SVG export.
+  - **ObjectGroupGate** (64 checks): marquee hit rules, single-revision move, scale and rotate, duplicate, delete, align and distribute, identity expiry, repeat-cell offsets.
+- The instrumentation runner (`TEST_ANDROID_DEVICE.sh`) now also covers Android 10–13:
+  - Runs native geometry on every API and reports which engine was used.
+  - Checks circle-arc points 0.02 mm either side of the boundary.
+  - Checks PNG and PDF for holes, transparency and page size.
+  - Checks that a repeat export paints every cell.
+- SM-T510, LineageOS 20 GSI, Android 13 (API 33), touch only, first 036 build:
+  - Finger strokes draw.
+  - A locked layer blocks drawing with a message.
+  - The eye button hides a layer.
+  - Pathfinder Subtract produced the expected curved result preview.
+  - No crashes in logcat during these steps.
+  - Screenshots are in DEVICE-TEST-EVIDENCE-036/.
+
+## Limits
+
+- On API 29–33, shape-operation results and converted text are straight segments within 0.005 mm, not cubics.
+- Not yet run on hardware:
+  - S Pen pressure and tilt: the S22 Ultra was unavailable.
+  - Instrumentation runner on the tablet, multi-select and the Edge tool: the tablet's wireless ADB stopped accepting connections partway through.
+- The emulator could not be used: the host was memory-starved and the emulator crashed.
+- No release signing configuration exists, so only the debug-signed APK is produced. The optimized release variant is built only for lint.
+- PDF pages still round up to whole points.

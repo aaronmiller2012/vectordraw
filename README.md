@@ -1,8 +1,14 @@
-# VectorDraw 035 — Integration and release integrity
+# VectorDraw 036 — touch-first drawing and precise tessellation
 
-Integration branch based on 034; uploaded Hermes 023 source matches the original 023 baseline exactly. Application identity unchanged; version code 35 / version name 0.35.0, document codec v7. No new runtime dependencies or permissions. See RELEASE-HISTORY-035.md, INTEGRATION-REPORT-035.md and DEVICE-QUALIFICATION.md for scope and verification limits.
+Version code 36 / version name 0.36.0, application ID unchanged. Codec v8 is written only for tiles with custom edges; other documents stay v7. No new permissions or runtime dependencies. See RELEASE-HISTORY-036.md and CORE-REGRESSION-036.log for scope and verification limits.
 
-Build 035 adds source-archive provenance checks and version consistency guards. All 034 feature implementations are retained. No new Hermes feature changes were present in the submitted archive.
+## Build 036 workspace, shape operations, linked edges and multi-select
+
+Finger drawing is on by default on devices without a stylus, with a Touch draws / Touch pans rail toggle. The layer dock always stays on the right with per-layer eye and lock buttons. Pathfinder and text outlines work on Android 10–13 through flattened results (0.005 mm). Tessellation edges can carry several nodes; the opposite edge follows exactly. Select's marquee picks every object it touches: move, scale, rotate, duplicate, delete, align and distribute them as one undo step.
+
+## Build 035 integration and release integrity
+
+Build 035 adds source-archive provenance checks and version consistency guards. All 034 feature implementations are retained.
 
 ## Build 034 viewport and layer workflow
 
