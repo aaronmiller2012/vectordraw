@@ -43,7 +43,7 @@ final class DarkChrome {
             case "move":lines(c,12,2,12,22);lines(c,2,12,22,12);lines(c,9,5,12,2,15,5);lines(c,9,19,12,22,15,19);lines(c,5,9,2,12,5,15);lines(c,19,9,22,12,19,15);break;
             case "text":lines(c,4,4,20,4);lines(c,12,4,12,20);lines(c,8,20,16,20);break;
             case "view":{Path q=new Path();q.moveTo(2,12);q.quadTo(12,-1,22,12);q.quadTo(12,25,2,12);c.drawPath(q,p);c.drawCircle(12,12,3,p);break;}
-            case "lock":c.drawRect(5,10,19,21,p);c.drawArc(7,2,17,14,180,180,false,p);break;
+            case "lock":c.drawRect(5,10,19,21,p);c.drawArc(7,2,17,14,180,180,false,p);break;case "unlock":c.drawRect(5,10,19,21,p);c.drawArc(7,2,17,14,180,150,false,p);break;case "hidden":{Path q=new Path();q.moveTo(2,12);q.quadTo(12,-1,22,12);q.quadTo(12,25,2,12);c.drawPath(q,p);lines(c,4,21,20,3);break;}
             case "minus":lines(c,4,12,20,12);break;
             case "plus":lines(c,12,4,12,20);lines(c,4,12,20,12);break;
             case "undo":case "redo":if(kind.equals("redo")){c.translate(24,0);c.scale(-1,1);}lines(c,9,5,3,11,9,17);c.drawArc(3,9,21,23,-90,130,false,p);break;

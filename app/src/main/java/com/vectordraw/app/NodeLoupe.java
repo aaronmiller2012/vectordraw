@@ -5,7 +5,7 @@ import com.vectordraw.core.Document.Contour;
 import com.vectordraw.core.Geometry.*;
 import java.util.Locale;
 
-/** A screen-space, noninteractive detail view of the selected contour, not a raster screenshot. */
+/** A screen-space, noninteractive detail view of the selected contour, not a raster screenshot. Drawn offset from the touch so the edited point stays visible. */
 final class NodeLoupe {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final int INK=0xff347d91;
@@ -13,8 +13,11 @@ final class NodeLoupe {
               double scale, double angle, float density, int width, int height) {
         float size=Math.min(132*density,Math.min(width,height)*.40f), pad=8*density;
         if(size<52*density)return;
-        float left=screenX<width/2f?width-size-pad:pad;
-        float top=screenY<height/2f?height-size-pad:pad;
+        // Offset loupe: centred above the edited point and clear of the finger or pen tip; flips below near the top edge.
+        float clear=56*density;
+        float left=Math.max(pad,Math.min(width-size-pad,screenX-size/2));
+        float top=screenY-clear-size;
+        if(top<pad)top=Math.min(height-size-pad,screenY+clear);
         float cx=left+size/2,cy=top+size/2;
         paint.setStyle(Paint.Style.FILL);paint.setColor(0xfffafafa);c.drawRoundRect(left,top,left+size,top+size,8*density,8*density,paint);
         int saved=c.save();c.clipRect(left+2*density,top+2*density,left+size-2*density,top+size-2*density);

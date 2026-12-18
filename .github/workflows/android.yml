@@ -51,7 +51,7 @@ jobs:
             app/build/reports/lint-results-*.*
       - uses: actions/upload-artifact@v4
         with:
-          name: VectorDraw-035-debug
+          name: VectorDraw-036-debug
           path: dist/
           if-no-files-found: error
   emulator:

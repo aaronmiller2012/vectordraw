@@ -6,7 +6,8 @@ public final class WorkspaceLayout {
     private static float font(float scale){return Float.isNaN(scale)||scale<=0?1:Math.min(scale,3);}
     public static int railWidth(float scale){return Math.round(Math.max(54,Math.min(100,54*font(scale))));}
     /** Keep half the workspace for artwork where screen width permits. */
-    public static int layerDockWidth(int width,float scale){return Math.max(48,Math.min(Math.round(76*Math.min(font(scale),1.5f)),Math.max(48,width/2-railWidth(scale))));}
+    public static int layerDockWidth(int width,float scale){int base=width>=600?104:76;
+        return Math.max(48,Math.min(Math.min(114,Math.round(base*Math.min(font(scale),1.5f))),Math.max(48,width/2-railWidth(scale))));}
     public static int topColumns(int width,float scale){return width>=350*font(scale)?5:3;}
     public static int globalColumns(int width,float scale){return width>=350*font(scale)?6:3;}
     public static int contextColumns(int width,float scale,int actions){return Math.max(1,Math.min(actions,width>=360*font(scale)?4:width>=270*font(scale)?3:2));}

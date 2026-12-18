@@ -34,7 +34,7 @@ final class EditorChrome {
     private Consumer<ContextTools.Command> contextAction;
     private View toolDock, layerDock;
     private boolean showTools=true, showLayers=true;
-    private Runnable layerActions, viewActions;
+    private Runnable layerActions, viewActions, dockListener;
     EditorChrome(Context context, Runnable modes, Runnable toggleSnap, Runnable beforeLayoutChange) {
         this.context=context;this.beforeLayoutChange=beforeLayoutChange;
         root=new LinearLayout(context);root.setOrientation(LinearLayout.VERTICAL);root.setMotionEventSplittingEnabled(false);root.setBackgroundColor(DarkChrome.PANEL);
@@ -98,6 +98,9 @@ final class EditorChrome {
     void shortcuts(Runnable layerActions,Runnable viewActions){this.layerActions=layerActions;this.viewActions=viewActions;}
     void toggleTools(){beforeLayoutChange.run();showTools=!showTools;apply();}
     void toggleLayers(){beforeLayoutChange.run();showLayers=!showLayers;apply();}
+    void onDockChange(Runnable listener){dockListener=listener;}
+    /** Restores remembered dock visibility without treating it as a user layout change. */
+    void restore(boolean tools,boolean layers){showTools=tools;showLayers=layers;apply();}
     void bind(View toolDock, View layerDock){this.toolDock=toolDock;this.layerDock=layerDock;apply();}
     boolean toolsVisible(){return showTools;}
     boolean layersVisible(){return showLayers;}
@@ -106,7 +109,7 @@ final class EditorChrome {
     void showBoth(){beforeLayoutChange.run();showTools=showLayers=true;apply();}
     void adapt(int screenWidthDp){layoutGlobal();apply();}
     void showLayerDock(){if(!showLayers){beforeLayoutChange.run();showLayers=true;apply();}}
-    private void apply(){if(toolDock!=null)toolDock.setVisibility(showTools?View.VISIBLE:View.GONE);if(layerDock!=null)layerDock.setVisibility(showLayers?View.VISIBLE:View.GONE);state(layers,showLayers,"Layer dock");layers.setContentDescription(showLayers?"Layers, hide layer dock":"Layers, show layer dock");viewButton.setContentDescription("View and workspace settings");}
+    private void apply(){if(toolDock!=null)toolDock.setVisibility(showTools?View.VISIBLE:View.GONE);if(layerDock!=null)layerDock.setVisibility(showLayers?View.VISIBLE:View.GONE);state(layers,showLayers,"Layer dock");layers.setContentDescription(showLayers?"Layers, hide layer dock":"Layers, show layer dock");viewButton.setContentDescription("View and workspace settings");if(dockListener!=null)dockListener.run();}
     void update(String label,boolean snapping){mode.setContentDescription("Options for active tool: "+label);state(snap,snapping,"Snapping");}
     private void state(Button b,boolean selected,String description){if(b.getBackground()==null||b.isSelected()!=selected)DarkChrome.style(b,selected);b.setContentDescription(description+(selected?" on":" off"));}
     private Button button(String name,Runnable action){Button b=new Button(context);b.setText(name);b.setAllCaps(false);b.setTextSize(11);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(3),dp(3),dp(3),dp(3));DarkChrome.style(b,false);b.setOnClickListener(v->action.run());return b;}
@@ -114,7 +117,7 @@ final class EditorChrome {
     static void updateToolRail(LinearLayout tools,String tool,Brush.Tip tip){
         for(int i=0;i<tools.getChildCount();i++){
             Button b=(Button)tools.getChildAt(i);String text=b.getText().toString();
-            if("brush-group".equals(b.getTag())){
+            if("finger-toggle".equals(b.getTag()))continue;if("brush-group".equals(b.getTag())){
                 boolean active="Pencil".equals(tool);String name=tip==Brush.Tip.TECHNICAL?"Tech pen":EditorModes.label("Pencil",tip).replace(" brush", "");
                 String label=active?name+" ▾":"Brushes ▾";
                 if(!label.contentEquals(b.getText())||b.isSelected()!=active){b.setText(label);DarkChrome.style(b,active);DarkChrome.icon(b,new String[]{"pen","round","ink","chisel","taper"}[tip.ordinal()],active);}
