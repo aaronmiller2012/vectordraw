@@ -1,6 +1,6 @@
 # VectorDraw 037 acceptance results
 
-**Environment.** Samsung SM-T510, LineageOS 20 GSI, Android 13 (API 33), 1920 × 1200 landscape, touch only (no stylus), wireless ADB. Build: `dist/VectorDraw-037-debug.apk`, 0.37.0 (code 37), sha256 `f2034ed51a926602496d43fb3271a9cde34b3aa3d96f26206970b0b8a7e6e3c7`, source a2521a0. The APK pulled back from the tablet has the same SHA-256.
+**Environment.** Samsung SM-T510, LineageOS 20 GSI, Android 13 (API 33), 1920 × 1200 landscape, touch only (no stylus), wireless ADB. Build: `dist/037/VectorDraw-037-debug.apk`, 0.37.0 (code 37), sha256 `f2034ed51a926602496d43fb3271a9cde34b3aa3d96f26206970b0b8a7e6e3c7`, source a2521a0. The APK pulled back from the tablet has the same SHA-256.
 
 **Evidence.**
 - Screenshots: DEVICE-TEST-EVIDENCE-037/NN-*.png (037) and DEVICE-TEST-EVIDENCE-036/ (036 build 40b1b05, same tablet, earlier on 2026-12-18).
