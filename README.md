@@ -1,6 +1,10 @@
-# VectorDraw 037 — touch-first drawing and precise tessellation
+# VectorDraw 038 — touch-first drawing
 
-Version code 37 / version name 0.37.0, application ID unchanged. Codec v8 is written only for tiles with custom edges; other documents stay v7. No new permissions or runtime dependencies. See RELEASE-HISTORY-037.md, ENGINEERING-REPORT-037.md, ACCEPTANCE-RESULTS-037.md and CORE-REGRESSION-037.log for scope and verification limits.
+Version code 38 / version name 0.38.0, application ID unchanged. 038 writes codec v7 and still reads every earlier file; older tessellation files open as ordinary drawings. No new permissions or runtime dependencies. See RELEASE-HISTORY-038.md, FEATURE-PLACEMENT.md and CORE-REGRESSION-038.log for scope and verification; 037 records remain for that build.
+
+## Build 038 drawing first
+
+The built-in tessellation feature is removed: no linked tessellation projects, Edge tool, tile options or tile-seam export. Manual construction (duplicate, mirror, two-point alignment, pivots, repeat last transform) stays under Layer options > More layer tools. Each feature now has one home: the top bar is Project, Edit, Precision and Export. The left toolbar holds the drawing tools, including Text, while the Pan tool is gone in favour of two-finger pan. Duplicate entries are removed from the menus; FEATURE-PLACEMENT.md lists every home.
 
 ## Build 037 tessellation editing and projects
 

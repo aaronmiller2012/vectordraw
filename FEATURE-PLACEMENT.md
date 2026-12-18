@@ -1,36 +1,27 @@
-# VectorDraw 024 feature placement — navigation specification
+# VectorDraw feature placement — navigation specification (024, current table 038)
 
 Baseline: uploaded VectorDraw 023 SourceKit (SHA-256 d78fe01941e78b03fd65ffbacb117591409b34cb0fefed421e676dbf63cfd5cd). The navigation patch is applied in daytime source release 024; no new APK has been built. Do not overwrite Hermes's concurrent UI work. Apply only if compatible; otherwise merge the intent method-by-method. Existing core, codec, exporters, preferences and geometry algorithms remain unchanged.
 
-## Primary feature homes and shortcuts
+## Primary feature homes (current: build 038)
+
+Build 038 gives each feature one home. The table below replaces the 024 table; the build sections further down keep the history.
 
 | Home | Contents |
 |---|---|
-| Project | Gallery, new, open, editable save, canvas dimensions, backup/recovery, diagnostics |
-| Draw > Brushes | Five existing nibs, current settings, long-press per-nib presets |
-| Draw > Bézier path | Start/continue, finish open or closed, node editing shortcut, stroke/fill settings |
-| Draw > Shapes | Line, rectangle, ellipse (creates artwork) |
-| Draw > Stencils | Choose guide, trace/stamp, shared stencil library, saved project guides |
-| Draw > Fill | Object, enclosed region, connected boundary |
-| Draw > Erasers | Trim strokes, erase whole objects, erase filled areas |
-| Draw > Add text | Plain text, text on path |
-| Draw > Color & opacity | Color picker, opacity, eyedropper |
-| Draw > Pan | Canvas navigation |
-| Edit > Select & edit nodes | Select on canvas/by number, exact node coordinates, contour actions |
-| Edit > Paths & geometry | Pathfinder, cut/split (scissors/knife), join, offset, compound paths, contours |
-| Edit > Selected object | Transform, duplicate, move/copy to layer, delete |
-| Edit > Transform multiple paths | Existing multi-selection/transform flow |
-| Edit > Appearance | Linear/radial gradients, remove gradient, remove stroke from filled area |
-| Edit > Edit text | Modify or convert text to outlines |
-| Layers (persistent) | Manage, add, active layer options, transform, align/mirror, folders/masks, photo, live outline overlay |
-| Layers > Manage layers / active layer | Ordering, visibility, lock, blend, opacity, duplicate, rename, merge, clear/delete |
-| Layers > Align & mirror layers | Point picking, exact alignment, mirror, pivot, repeat transform |
-| Precision | Snap/constraints, measurements, outline guides, saved guides, intersections; linked tile editing only in linked projects |
-| View (persistent) | Dock visibility, canvas rotation, fit, grid, rulers, path numbers, input/toolbar settings |
-| Export | SVG, PNG, PDF, cutter SVG, layer separation/registration |
-| Options (persistent) | Active-tool-specific controls; Bézier finish actions, nib settings, nodes, guides, erasers, fills, transforms, linked tile, measurement and primitive controls |
-
-Shortcuts deliberately remain on the tool rail, layer rail, active-tool options and guide workflows. The old generic Precision Editing and Text & style drawers are removed. Editable project save is not an export format. The patch does not replace the existing brush rail with a compact single brush selector; Hermes can do that as part of the workspace overhaul.
+| Project | Gallery (NEW PROJECT, open, rename, duplicate, delete), open/save project file, canvas size, backup & recovery (including local diagnostics) |
+| Left toolbar | Brushes ▾ (hold: brush settings), Bézier, Select, Nodes, Eraser, Fill, Shapes, Text, Stencils & guides, Touch draws/pans |
+| Toolbar > Text | Add text, text on path, edit text, text to outlines |
+| Toolbar > Stencils & guides | Choose stencil, trace/stamp settings, save active guide, capture layer outlines, saved project guides, guide appearance, shared stencil library |
+| Context bar (above Undo) | The active tool's direct controls: width, colour, opacity; Bézier finish; object Transform, Duplicate, Object actions, Deselect; eraser size and type; measurement clear |
+| Context bar > Object actions | Duplicate with transform, move/copy to layer, delete, arrange, add to selection |
+| Edit | Combine shapes (Pathfinder), scissors, exact scissors, knife, join, offset, compound path, Appearance (gradients, remove stroke) |
+| Precision | Snap & constraints, measurements, reference outlines, construction guide, guide crossings, intersection snapping |
+| Export | SVG, PNG (transparent or white), PDF, cutter SVG, layer separation |
+| Right dock | + Layer, layer stack with eye and lock per layer, Photo +, Layer options |
+| Layer options | Opacity, blend, rename, duplicate, move up/down, transform/flip, move on canvas, merge down, clear, delete, More layer tools |
+| More layer tools | Merge visible, Align & mirror layers (point picking, exact alignment, mirror, pivot, repeat last transform), groups, clipping masks, live outline |
+| Bottom bar | Undo, Redo, Options (active tool settings not on the context bar), Layers (dock), Snap, View |
+| View | Fit, zoom, rotate, hide tools, hide both docks, grid, rulers, path numbers, toolbar side |
 
 ## Merge instructions
 
@@ -86,3 +77,29 @@ View places zoom, rotation, dock and display toggles on one sheet. Export expose
 ## Build 034 layer visibility
 
 The right dock exposes a direct active-layer Hide/Show action above Options. The same action remains in a long-pressed layer's options for nonactive layers. Both use the existing undoable layer change operation. The dock can still be collapsed via Layers.
+
+## Build 038 drawing first, one home per feature
+
+Tessellation projects are removed: no linked tessellation preset, Edge tool, tile options, tile seams export or linked-boundary setting. An older tessellation file opens as an ordinary drawing that looks the same; each drawn copy becomes its own object. Manual construction (duplicate, mirror, two-point alignment, pivots, repeat last transform) stays in More layer tools.
+
+Removed duplicates, with the home that remains:
+
+| Removed | Remaining home |
+|---|---|
+| Draw top tile | Left toolbar; colour and opacity on the context bar |
+| Pan tool | Two-finger pan/zoom; Touch draws/pans on the toolbar |
+| Edit > Select object, Edit nodes | Toolbar Select and Nodes |
+| Edit > Selected object | Context bar Object actions |
+| Edit > Transform multiple paths | Select with a marquee, then Transform |
+| Edit > Edit text, Text to outlines | Toolbar Text |
+| Paths & geometry > Contour actions | Nodes options |
+| Precision > Guide settings, Saved guides & stencils | Toolbar Stencils & guides |
+| Measurements > rulers, construction guide | View; Precision |
+| View > Hide/show layers, finger input | Bottom Layers button; toolbar Touch switch |
+| Dock Hide button | Eye on each layer |
+| Layer options > Show/hide, Lock/unlock | Eye and lock on each layer |
+| More layer tools > Reference photo | Dock Photo + |
+| Object actions > Move/scale/rotate, Duplicate, Edit nodes | Context bar Transform, Duplicate; toolbar Nodes |
+| Project > New project | Gallery NEW PROJECT |
+| Brush Options drawer (width, colour, choose brush) | Options opens brush settings directly |
+| Shape Options drawer (style, snap, choose shape) | Context bar; Options opens the shape chooser |
