@@ -64,9 +64,47 @@ public class PathfinderSmokeRunner extends Instrumentation {
             runOnMainSync(()->{android.widget.LinearLayout rail=new android.widget.LinearLayout(context);android.widget.Button brush=new android.widget.Button(context),nodes=new android.widget.Button(context);brush.setText("Brushes");brush.setTag("brush-group");nodes.setText("Nodes");rail.addView(brush);rail.addView(nodes);EditorChrome.updateToolRail(rail,"Pencil",Brush.Tip.INK);check(brush.isSelected()&&!nodes.isSelected()&&brush.getText().toString().contains("Ink"));EditorChrome.updateToolRail(rail,"Node",Brush.Tip.TECHNICAL);check(!brush.isSelected()&&nodes.isSelected());});
         }finally{context.deleteSharedPreferences(name);}
     }
+    private static int alpha(android.graphics.Bitmap b,double mmX,double mmY,double pxPerMm,double left,double top){return b.getPixel((int)Math.floor(left+mmX*pxPerMm),(int)Math.floor(top+mmY*pxPerMm))>>>24;}
+    /** Representative artwork: a filled compound path with a hole plus a stroked open path; transparency, hole and size checked in PNG and PDF. */
+    private void exportSmoke() throws Exception{
+        Shape ring=AndroidPathfinder.apply(rect(5,5,20,20),rect(10,10,10,10),PathEditing.Operation.SUBTRACT,0xff123456).get(0);check(ring.contours.size()==2);
+        Shape line=Shape.poly(Arrays.asList(new V(30,15),new V(45,15)),false,0xff000000,0,1);
+        Document art=Document.fresh(false).paper(50,30).shape(0,-1,ring).shape(0,-1,line);
+        ExportSizing.RasterPlan plan=ExportSizing.rasterPlan(50,30,254);check(plan.width==500&&plan.height==300);
+        android.graphics.Bitmap clear=ArtworkExport.raster(art,254,false),white=ArtworkExport.raster(art,254,true);
+        try{double z=plan.scale(),l=(plan.width-50*z)/2,t=(plan.height-30*z)/2;
+            check(alpha(clear,7.5,7.5,z,l,t)==255);check(alpha(clear,15,15,z,l,t)==0);check(alpha(clear,27,15,z,l,t)==0);check(alpha(clear,37.5,15,z,l,t)==255);check(alpha(clear,37.5,17,z,l,t)==0);
+            check(white.getPixel((int)(l+15*z),(int)(t+15*z))==0xffffffff);check(white.getPixel((int)(l+7.5*z),(int)(t+7.5*z))==0xff123456);
+        }finally{clear.recycle();white.recycle();}
+        java.io.ByteArrayOutputStream png=new java.io.ByteArrayOutputStream();ArtworkExport.png(art,png,254,false);byte[] bytes=png.toByteArray();
+        android.graphics.Bitmap decoded=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length);try{check(decoded.getWidth()==500&&decoded.getHeight()==300&&decoded.hasAlpha());check((decoded.getPixel(150,150)>>>24)==0&&(decoded.getPixel(75,75)>>>24)==255);}finally{decoded.recycle();}
+        java.io.File pdf=java.io.File.createTempFile("vd-export-",".pdf",getTargetContext().getCacheDir());
+        try{try(java.io.OutputStream stream=new java.io.FileOutputStream(pdf)){ArtworkExport.pdf(art,stream);}
+            try(android.graphics.pdf.PdfRenderer renderer=new android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(pdf,android.os.ParcelFileDescriptor.MODE_READ_ONLY))){check(renderer.getPageCount()==1);
+                try(android.graphics.pdf.PdfRenderer.Page page=renderer.openPage(0)){check(page.getWidth()==ExportSizing.points(50)&&page.getHeight()==ExportSizing.points(30));
+                    int k=4;android.graphics.Bitmap r=android.graphics.Bitmap.createBitmap(page.getWidth()*k,page.getHeight()*k,android.graphics.Bitmap.Config.ARGB_8888);
+                    try{r.eraseColor(0xffffffff);android.graphics.Matrix m=new android.graphics.Matrix();m.setScale(k,k);page.render(r,null,m,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT);double pz=k*72/25.4;
+                        int ink=r.getPixel((int)(7.5*pz),(int)(7.5*pz)),hole=r.getPixel((int)(15*pz),(int)(15*pz)),stroke=r.getPixel((int)(37.5*pz),(int)(15*pz));
+                        check(Math.abs(((ink>>16)&255)-0x12)<8&&Math.abs((ink&255)-0x56)<8);check(hole==0xffffffff);check((stroke&0xffffff)<0x202020);
+                    }finally{r.recycle();}
+                }
+            }
+        }finally{pdf.delete();}
+    }
+    /** Linked tessellation export: one canonical motif appears in every cell of the repeat and nowhere else. */
+    private void repeatExportSmoke(){
+        Document rep=Document.fresh(true);Tile tile=rep.tile;double cw=tile.width()/tile.cols,ch=tile.height()/tile.rows;
+        rep=rep.shape(0,-1,rect(cw*.25,ch*.25,cw*.25,ch*.25));
+        ExportSizing.RasterPlan plan=ExportSizing.rasterPlan(rep.width(),rep.height(),150);android.graphics.Bitmap b=ArtworkExport.raster(rep,150,false);
+        try{double z=plan.scale(),l=(plan.width-rep.width()*z)/2,t=(plan.height-rep.height()*z)/2;int painted=0;
+            for(int i=0;i<tile.cols;i++)for(int j=0;j<tile.rows;j++){double mx=i*cw+cw*.375,my=j*ch+ch*.375;check(alpha(b,mx,my,z,l,t)>200);painted++;check(alpha(b,i*cw+cw*.75,j*ch+ch*.75,z,l,t)==0);}
+            check(painted==tile.cols*tile.rows&&painted>=9);
+        }finally{b.recycle();}
+    }
     @Override public void onStart(){Bundle out=new Bundle();try{
         workspaceSmoke();editorSmoke();brushPresetSmoke();
-        if(Build.VERSION.SDK_INT<34){out.putString("stream","\nWORKSPACE_SMOKE_PASS: "+checks+" checks\nNATIVE_GEOMETRY_SKIPPED: requires Android 14+\n");finish(Activity.RESULT_OK,out);return;}
+        // Android 14+ reads Path.op results exactly; Android 10-13 reads them through Path.approximate (0.005 mm).
+        String engine=Build.VERSION.SDK_INT>=34?"PathIterator (exact cubics)":"Path.approximate fallback ("+AndroidPathfinder.LEGACY_TOLERANCE_MM+" mm)";
         Shape a=rect(0,0,20,10),b=rect(10,0,20,10);
         for(PathEditing.Operation op:PathEditing.Operation.values()){
             List<Shape> result=AndroidPathfinder.apply(a,b,op,0xff123456);
@@ -80,6 +118,9 @@ public class PathfinderSmokeRunner extends Instrumentation {
         List<Shape> donut=AndroidPathfinder.apply(a,rect(2,2,2,2),PathEditing.Operation.SUBTRACT,0xff123456);check(donut.size()==1&&donut.get(0).contours.size()==2);check(inside(donut,1,1));check(!inside(donut,3,3));check(inside(donut,5,5));
         Shape circle=new Outline(Outline.Kind.CIRCLE,new V(20,5),10,10,0,5).filled(0xff123456,.5);
         List<Shape> curved=AndroidPathfinder.apply(a,circle,PathEditing.Operation.UNITE,0xff123456);check(inside(curved,23,5));check(!inside(curved,27,5));
+        // Boundary precision: points 0.02 mm either side of the circle's arc (4x the fallback tolerance) classify correctly.
+        Bounds cb=circle.bounds();double cx=(cb.minX+cb.maxX)/2,cy=(cb.minY+cb.maxY)/2,cr=(cb.maxX-cb.minX)/2;
+        for(int deg=-80;deg<=80;deg+=20){double t=Math.toRadians(deg);check(inside(curved,cx+(cr-.02)*Math.cos(t),cy+(cr-.02)*Math.sin(t)));check(!inside(curved,cx+(cr+.02)*Math.cos(t),cy+(cr+.02)*Math.sin(t)));}
         // Filled edits use the actual Android native path iterator and Boolean engine.
         Shape solid=rect(0,0,20,20);Document base=Document.fresh(false).shape(0,-1,solid);
         Document erased=NativeEditing.erase(base,0,Arrays.asList(new V(5,10),new V(15,10)),2);
@@ -100,6 +141,7 @@ public class PathfinderSmokeRunner extends Instrumentation {
         Document small=Document.fresh(false).paper(1,1.2).shape(0,-1,rect(0,0,1,1.2));ExportSizing.RasterPlan plan=ExportSizing.rasterPlan(1,1.2,72);java.io.ByteArrayOutputStream smallPng=new java.io.ByteArrayOutputStream();ArtworkExport.png(small,smallPng,72,false);byte[] smallBytes=smallPng.toByteArray();java.io.DataInputStream phys=new java.io.DataInputStream(new java.io.ByteArrayInputStream(smallBytes,33,21));check(phys.readInt()==9&&phys.readInt()==0x70485973&&phys.readInt()==plan.ppm&&phys.readInt()==plan.ppm);android.graphics.Bitmap smallBitmap=android.graphics.BitmapFactory.decodeByteArray(smallBytes,0,smallBytes.length);try{check(smallBitmap!=null&&smallBitmap.getWidth()==3&&smallBitmap.getHeight()==4);}finally{if(smallBitmap!=null)smallBitmap.recycle();}
         Shape backtrack=Brush.stroke(Brush.Tip.ROUND,Arrays.asList(new Brush.Sample(new V(2,3),1),new Brush.Sample(new V(12,3),1),new Brush.Sample(new V(2,3),1)),2,0xff000000,.005);Document backDoc=Document.fresh(false).paper(16,8).shape(0,-1,backtrack);android.graphics.Bitmap backBitmap=ArtworkExport.raster(backDoc,254,false);try{check((backBitmap.getPixel(110,35)>>>24)>200);}finally{backBitmap.recycle();}
         java.io.File pdf=java.io.File.createTempFile("vd-smoke-", ".pdf",getTargetContext().getCacheDir());try{try(java.io.OutputStream stream=new java.io.FileOutputStream(pdf)){ArtworkExport.pdf(image,stream);}try(android.graphics.pdf.PdfRenderer renderer=new android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(pdf,android.os.ParcelFileDescriptor.MODE_READ_ONLY))){check(renderer.getPageCount()==1);try(android.graphics.pdf.PdfRenderer.Page page=renderer.openPage(0)){check(page.getWidth()==72&&page.getHeight()==72);}}}finally{pdf.delete();}
-        out.putString("stream","\nPATHFINDER_SMOKE_PASS: "+checks+" checks\n");finish(Activity.RESULT_OK,out);
+        exportSmoke();repeatExportSmoke();
+        out.putString("stream","\nPATHFINDER_SMOKE_PASS: "+checks+" checks\nNATIVE_GEOMETRY: "+engine+" on API "+Build.VERSION.SDK_INT+"\n");finish(Activity.RESULT_OK,out);
     }catch(Throwable t){out.putString("stream","\nPATHFINDER_SMOKE_FAIL: "+t+"\n");finish(Activity.RESULT_CANCELED,out);}}
 }

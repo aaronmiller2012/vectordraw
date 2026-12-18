@@ -26,16 +26,18 @@ public final class ObjectHandles {
         public V map(V p){return ObjectEditing.map(p,pivot,degrees,factor,ZERO);}
     }
     public static final class Drag {
-        private final Document base;private final int layer,shape,handle;private final V offset,start,anchor;public final Frame frame;
-        private Drag(Document d,SelectionState s,Frame f,int h,V start){base=d;layer=s.layer();shape=s.shape();offset=s.offset();frame=f;handle=h;this.start=start;anchor=(h==4?f.rotation():f.corner(h)).sub(f.center);}
-        public Preview preview(V current){
-            // Preserve grab offset: a touch anywhere in the handle target must not jump.
-            V v=anchor.add(current.sub(start));double factor=1,degrees=0;
-            if(handle==4){if(v.distance(ZERO)>1e-9)degrees=Math.toDegrees(Math.atan2(v.y,v.x)-Math.atan2(anchor.y,anchor.x));}
-            else factor=Math.max(.01,Math.min(100,(v.x*anchor.x+v.y*anchor.y)/(anchor.x*anchor.x+anchor.y*anchor.y)));
-            return new Preview(frame.center,factor,degrees);
-        }
+        private final Document base;private final int layer,shape,handle;private final V offset,start;public final Frame frame;
+        private Drag(Document d,SelectionState s,Frame f,int h,V start){base=d;layer=s.layer();shape=s.shape();offset=s.offset();frame=f;handle=h;this.start=start;}
+        public Preview preview(V current){return ObjectHandles.preview(frame,handle,start,current);}
         public Document finish(Document current,V end){if(current!=base)throw new IllegalStateException("Drawing changed during object transform");Preview p=preview(end);return ObjectEditing.transform(base,layer,shape,p.pivot.sub(offset),p.degrees,p.factor,ZERO,false);}
+    }
+    /** Handle k of frame dragged from start to current. Preserves grab offset: a touch anywhere in the target must not jump. */
+    static Preview preview(Frame frame,int handle,V start,V current){
+        V anchor=(handle==4?frame.rotation():frame.corner(handle)).sub(frame.center);
+        V v=anchor.add(current.sub(start));double factor=1,degrees=0;
+        if(handle==4){if(v.distance(ZERO)>1e-9)degrees=Math.toDegrees(Math.atan2(v.y,v.x)-Math.atan2(anchor.y,anchor.x));}
+        else factor=Math.max(.01,Math.min(100,(v.x*anchor.x+v.y*anchor.y)/(anchor.x*anchor.x+anchor.y*anchor.y)));
+        return new Preview(frame.center,factor,degrees);
     }
     public static Drag begin(Document d,SelectionState s,V start,double minHalf,double gap,double radius){
         if(!s.valid(d)||ToolSettings.blocked(d.layers.get(s.layer()),true)!=null)return null;

@@ -64,3 +64,5 @@ java -ea -cp "$tmp" com.vectordraw.core.ViewportIndexGate
 java -ea -cp "$tmp" com.vectordraw.core.FlattenedPathGate
 
 java -ea -cp "$tmp" com.vectordraw.core.TessellationEdgeGate
+
+java -ea -cp "$tmp" com.vectordraw.core.ObjectGroupGate
