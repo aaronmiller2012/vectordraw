@@ -24,7 +24,7 @@ public final class PointPicking {
     /** Immutable session: captures the source document and layer, and accepts four points. */
     public static final class Alignment {
         public final Document base; public final int layer; public final List<V> points;
-        public Alignment(Document d, int layer) { this(d, layer, Collections.emptyList()); Layer l=d.layers.get(layer); if(d.repeat||l.locked||!l.visible||l.shapes.isEmpty())throw new IllegalArgumentException("Select a visible, editable drawing layer"); }
+        public Alignment(Document d, int layer) { this(d, layer, Collections.emptyList()); Layer l=d.layers.get(layer); if(l.locked||!l.visible||l.shapes.isEmpty())throw new IllegalArgumentException("Select a visible, editable drawing layer"); }
         private Alignment(Document d,int layer,List<V> points){base=d;this.layer=layer;this.points=Collections.unmodifiableList(points);}
         public boolean valid(Document d,int active){return d==base&&active==layer;}
         public Alignment add(V p){if(points.size()==4)throw new IllegalStateException("Alignment complete");if(points.size()%2==1&&points.get(points.size()-1).distance(p)<1e-8)throw new IllegalArgumentException("Choose distinct points");List<V> q=new ArrayList<>(points);q.add(Objects.requireNonNull(p));return new Alignment(base,layer,q);}

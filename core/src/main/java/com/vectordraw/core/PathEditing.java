@@ -9,7 +9,7 @@ public final class PathEditing {
     private PathEditing() {}
     public enum Operation { UNITE, SUBTRACT, INTERSECT, EXCLUDE, DIVIDE }
     public static Layer editable(Document d,int layer) {
-        if(d.repeat)throw new IllegalStateException("Use a manual drawing for shape editing");
+        // Repeat documents store source-tile geometry; index-based edits apply to it directly (see RepeatEdits for touch input).
         Layer l=d.layers.get(layer);
         if(!l.visible||l.locked)throw new IllegalStateException("Select a visible, unlocked layer");
         return l;

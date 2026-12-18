@@ -6,7 +6,8 @@ import static com.vectordraw.core.Document.*;
 /** Manual editing on the active layer. No raster masks or white-paint erasing. */
 public final class ManualEdit {
     private ManualEdit(){}
-    private static Layer editable(Document d,int li){if(d.repeat)throw new IllegalStateException("Use a blank drawing for this tool");Layer l=d.layers.get(li);if(l.locked||!l.visible)throw new IllegalStateException("Select a visible, unlocked layer");return l;}
+    /** Repeat documents are edited in source coordinates; RepeatEdits maps touches through instance offsets. */
+    private static Layer editable(Document d,int li){Layer l=d.layers.get(li);if(l.locked||!l.visible)throw new IllegalStateException("Select a visible, unlocked layer");return l;}
     /** Cubic-ray winding test; no fixed polygon sampling. */
     public static boolean contains(Shape s,V p){return CurveMath.contains(s,p);}
     /** Recolor a single closed object. Explicit fill can close a near-closed open path. */

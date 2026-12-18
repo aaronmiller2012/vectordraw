@@ -88,3 +88,6 @@ check.dependsOn tessellationEdgeGate
 
 tasks.register('objectGroupGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ObjectGroupGate' }
 check.dependsOn objectGroupGate
+
+tasks.register('repeatEditsGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.RepeatEditsGate' }
+check.dependsOn repeatEditsGate

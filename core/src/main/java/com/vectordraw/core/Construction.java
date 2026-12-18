@@ -24,7 +24,13 @@ public final class Construction {
     public static final class Transform {
         public final V pivot,shift; public final double angle,scale; public final boolean flipX,flipY;
         public Transform(V p,V s,double a,double k,boolean fx,boolean fy){if(!Double.isFinite(a)||!Double.isFinite(k)||k<.001||k>1000)throw new IllegalArgumentException("Invalid transform");pivot=p;shift=s;angle=a%360;scale=k;flipX=fx;flipY=fy;}
-        public Document apply(Document d,int layer,boolean copy){if(d.repeat)throw new IllegalStateException("Use a manual drawing");Layer l=d.layers.get(layer);if(l.locked||!l.visible||l.shapes.isEmpty())throw new IllegalStateException("Select editable artwork");Document next=copy?LayerOps.duplicate(d,layer):d;return LayerOps.transform(next,copy?layer+1:layer,pivot,angle,shift,scale,flipX,flipY).construction(d.construction.last(this));}
+        public Document apply(Document d,int layer,boolean copy){Layer l=d.layers.get(layer);if(l.locked||!l.visible||l.shapes.isEmpty())throw new IllegalStateException("Select editable artwork");Document next=copy?LayerOps.duplicate(d,layer):d;return LayerOps.transform(next,copy?layer+1:layer,pivot,angle,shift,scale,flipX,flipY).construction(d.construction.last(this));}
+        /**
+         * The same transform for artwork drawn at offset o, such as a repeat copy: maps p to map(p+o)-o. Translation commutes with
+         * the linear part, so only the pivot moves. Points picked on a copy define the transform in document space; this expresses it
+         * in the source coordinates where the repeat stores its artwork.
+         */
+        public Transform shifted(V o){return new Transform(pivot.sub(o),shift,angle,scale,flipX,flipY);}
         public V map(V p){V q=p.sub(pivot);return Outline.transform(pivot.add(new V(q.x*scale*(flipX?-1:1),q.y*scale*(flipY?-1:1))),pivot,angle,shift);}
     }
     public static Transform align(V a,V b,V c,V d,boolean resize){double old=a.distance(b),now=c.distance(d);if(old<1e-8||now<1e-8)throw new IllegalArgumentException("Distinct alignment points required");if(!resize&&Math.abs(old-now)>1e-7*Math.max(1,old))throw new IllegalArgumentException("Point distances differ; enable scaling");V u=b.sub(a),v=d.sub(c);return new Transform(a,c.sub(a),Math.toDegrees(Math.atan2(u.x*v.y-u.y*v.x,u.x*v.x+u.y*v.y)),resize?now/old:1,false,false);}
