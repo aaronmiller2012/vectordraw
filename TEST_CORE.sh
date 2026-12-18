@@ -68,3 +68,4 @@ java -ea -cp "$tmp" com.vectordraw.core.TessellationEdgeGate
 java -ea -cp "$tmp" com.vectordraw.core.ObjectGroupGate
 
 java -ea -cp "$tmp" com.vectordraw.core.RepeatEditsGate
+java -ea -cp "$tmp" com.vectordraw.core.ProjectPointerGate
