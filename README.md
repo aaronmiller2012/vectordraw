@@ -1,6 +1,10 @@
-# VectorDraw 036 — touch-first drawing and precise tessellation
+# VectorDraw 037 — touch-first drawing and precise tessellation
 
-Version code 36 / version name 0.36.0, application ID unchanged. Codec v8 is written only for tiles with custom edges; other documents stay v7. No new permissions or runtime dependencies. See RELEASE-HISTORY-036.md and CORE-REGRESSION-036.log for scope and verification limits.
+Version code 37 / version name 0.37.0, application ID unchanged. Codec v8 is written only for tiles with custom edges; other documents stay v7. No new permissions or runtime dependencies. See RELEASE-HISTORY-037.md, ENGINEERING-REPORT-037.md, ACCEPTANCE-RESULTS-037.md and CORE-REGRESSION-037.log for scope and verification limits.
+
+## Build 037 tessellation editing and projects
+
+Erasers, fill, region fill, scissors, knife and the construction tools work in tessellation projects. An edit on any drawn copy changes the stored source, so every copy follows. Precision > Expand repeat turns the copies into independent artwork in one undoable step. Show source tile fades the copies so the editable artwork stands out. The open drawing belongs to a gallery project or is Untitled, and the top bar shows its name and save state. NEW PROJECT leads the gallery. Creating or opening a project never silently discards the open drawing.
 
 ## Build 036 workspace, shape operations, linked edges and multi-select
 
