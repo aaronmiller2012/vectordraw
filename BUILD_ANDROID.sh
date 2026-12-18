@@ -15,7 +15,7 @@ bash TEST_CORE.sh
 "$G" --no-daemon :app:compileDebugJavaWithJavac
 "$G" --no-daemon :core:check :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleDebugAndroidTest
 mkdir -p dist
-cp app/build/outputs/apk/debug/app-debug.apk dist/VectorDraw-036-debug.apk
-{ printf 'Build: 036 (0.36.0)\n'; printf 'Source revision: '; if [[ -f SOURCE-REVISION.txt ]]; then cat SOURCE-REVISION.txt; else git rev-parse HEAD; fi; if [[ -f SHA256SUMS ]]; then printf 'Source-kit manifest: '; sha256sum SHA256SUMS; fi; printf 'Build UTC: '; date -u +%FT%TZ; java -version 2>&1; "$G" --version; } > dist/BUILD-IDENTITY.txt
-(cd dist; sha256sum VectorDraw-036-debug.apk BUILD-IDENTITY.txt > SHA256SUMS)
-echo 'APK: dist/VectorDraw-036-debug.apk'
+cp app/build/outputs/apk/debug/app-debug.apk dist/VectorDraw-037-debug.apk
+{ printf 'Build: 037 (0.37.0)\n'; printf 'Source revision: '; if [[ -f SOURCE-REVISION.txt ]]; then cat SOURCE-REVISION.txt; else git rev-parse HEAD; fi; if [[ -f SHA256SUMS ]]; then printf 'Source-kit manifest: '; sha256sum SHA256SUMS; fi; printf 'Build UTC: '; date -u +%FT%TZ; java -version 2>&1; "$G" --version; } > dist/BUILD-IDENTITY.txt
+(cd dist; sha256sum VectorDraw-037-debug.apk BUILD-IDENTITY.txt > SHA256SUMS)
+echo 'APK: dist/VectorDraw-037-debug.apk'
