@@ -1,6 +1,10 @@
-# VectorDraw 038 — touch-first drawing
+# VectorDraw 039 — touch-first drawing
 
-Version code 38 / version name 0.38.0, application ID unchanged. 038 writes codec v7 and still reads every earlier file; older tessellation files open as ordinary drawings. No new permissions or runtime dependencies. See RELEASE-HISTORY-038.md, FEATURE-PLACEMENT.md and CORE-REGRESSION-038.log for scope and verification; 037 records remain for that build.
+Version code 39 / version name 0.39.0, application ID unchanged. 039 writes codec v7 and still reads every earlier file; older tessellation files open as ordinary drawings. No new permissions or runtime dependencies. See RELEASE-HISTORY-039.md, FEATURE-PLACEMENT.md and CORE-REGRESSION-039.log for scope and verification; 038 and 037 records remain for those builds.
+
+## Build 039 flyout rail, symmetry and selection tools
+
+The left toolbar has five hold-to-choose buttons (Brushes, Bézier, Select, Eraser, Fill) with size and opacity scrubbers at its foot, and the toolbars fade while a stroke is drawn. Symmetry repeats brushes, Bézier paths, primitives and erasers around a movable centre (2–24 axes, optional kaleidoscope mirror), one undo step per stroke. Selected objects and groups gain Mirror, 2-point align, Repeat last transform, Pinpoint nudge and Step & repeat (linear or radial ring). Refilling a filled region recolours it instead of stacking another fill.
 
 ## Build 038 drawing first
 

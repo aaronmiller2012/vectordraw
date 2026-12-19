@@ -1,19 +1,21 @@
-# VectorDraw feature placement — navigation specification (024, current table 038)
+# VectorDraw feature placement — navigation specification (024, current table 039)
 
 Baseline: uploaded VectorDraw 023 SourceKit (SHA-256 d78fe01941e78b03fd65ffbacb117591409b34cb0fefed421e676dbf63cfd5cd). The navigation patch is applied in daytime source release 024; no new APK has been built. Do not overwrite Hermes's concurrent UI work. Apply only if compatible; otherwise merge the intent method-by-method. Existing core, codec, exporters, preferences and geometry algorithms remain unchanged.
 
-## Primary feature homes (current: build 038)
+## Primary feature homes (current: build 039)
 
-Build 038 gives each feature one home. The table below replaces the 024 table; the build sections further down keep the history.
+Build 038 gave each feature one home; build 039 groups the toolbar into hold-to-choose flyouts. The table below replaces the 024 table; the build sections further down keep the history.
 
 | Home | Contents |
 |---|---|
 | Project | Gallery (NEW PROJECT, open, rename, duplicate, delete), open/save project file, canvas size, backup & recovery (including local diagnostics) |
-| Left toolbar | Brushes ▾ (hold: brush settings), Bézier, Select, Nodes, Eraser, Fill, Shapes, Text, Stencils & guides, Touch draws/pans |
+| Left toolbar | Brushes, Bézier, Select, Eraser, Fill (tap: the tool; hold and slide, or hold and lift then tap: its flyout), Text, Touch draws/pans, SIZE and ALPHA scrubbers |
+| Toolbar flyouts | Brushes: Tech pen, Round, Ink, Chisel, Taper, Settings · Bézier: Bézier, Symmetry, Line, Rect, Ellipse, Stencils · Select: Select, Nodes, Nudge, Array, Sample · Eraser: Trim, Object, Filled, Scissors, Knife · Fill: Fill, Region, Boundary |
+| Toolbar > Bézier > Symmetry | On/off, 2–24 axes, kaleidoscope mirror, centre X/Y, centre on artboard, lock centre; drag the hub on the canvas |
 | Toolbar > Text | Add text, text on path, edit text, text to outlines |
 | Toolbar > Stencils & guides | Choose stencil, trace/stamp settings, save active guide, capture layer outlines, saved project guides, guide appearance, shared stencil library |
 | Context bar (above Undo) | The active tool's direct controls: width, colour, opacity; Bézier finish; object Transform, Duplicate, Object actions, Deselect; eraser size and type; measurement clear |
-| Context bar > Object actions | Duplicate with transform, move/copy to layer, delete, arrange, add to selection |
+| Context bar > Object actions (one object or a group) | Duplicate with transform, Mirror, 2-point align, Step & repeat, Repeat last transform, Pinpoint nudge, move/copy to layer, delete, arrange, add to selection; groups also Align & distribute |
 | Edit | Combine shapes (Pathfinder), scissors, exact scissors, knife, join, offset, compound path, Appearance (gradients, remove stroke) |
 | Precision | Snap & constraints, measurements, reference outlines, construction guide, guide crossings, intersection snapping |
 | Export | SVG, PNG (transparent or white), PDF, cutter SVG, layer separation |
@@ -21,7 +23,7 @@ Build 038 gives each feature one home. The table below replaces the 024 table; t
 | Layer options | Opacity, blend, rename, duplicate, move up/down, transform/flip, move on canvas, merge down, clear, delete, More layer tools |
 | More layer tools | Merge visible, Align & mirror layers (point picking, exact alignment, mirror, pivot, repeat last transform), groups, clipping masks, live outline |
 | Bottom bar | Undo, Redo, Options (active tool settings not on the context bar), Layers (dock), Snap, View |
-| View | Fit, zoom, rotate, hide tools, hide both docks, grid, rulers, path numbers, toolbar side |
+| View | Fit, zoom, rotate, hide tools, hide both docks, grid, rulers, path numbers, hide/keep tools while drawing, toolbar side |
 
 ## Merge instructions
 
@@ -103,3 +105,22 @@ Removed duplicates, with the home that remains:
 | Project > New project | Gallery NEW PROJECT |
 | Brush Options drawer (width, colour, choose brush) | Options opens brush settings directly |
 | Shape Options drawer (style, snap, choose shape) | Context bar; Options opens the shape chooser |
+
+## Build 039 flyout rail, symmetry and selection construction
+
+The left toolbar groups tools under five hold-to-choose buttons. A tap runs the button's tool. Holding for 220 ms opens a flyout. Slide onto a choice and lift, or lift first and tap a choice. Each button keeps its central 36 dp out of the system back gesture.
+
+| Change | Home |
+|---|---|
+| Nodes (rail button) | Select flyout > Nodes; Select context bar > Edit nodes |
+| Shapes (rail button) | Bézier flyout > Line, Rect, Ellipse; Choose tool > Shapes |
+| Stencils (rail button) | Bézier flyout > Stencils; Choose tool > Stencils & guides |
+| Hold Brushes for settings | Brushes flyout > Settings; Options |
+| Hold Bézier for stroke & fill | Bézier context bar > Stroke & fill; Bézier Options |
+| Hold Eraser for options | Tap Eraser again; Options |
+| Brush size and opacity scrubbing | Rail SIZE and ALPHA (SIZE sets the eraser diameter while an eraser is active); the context bar keeps its scrubbers |
+| New: Symmetry | Bézier flyout > Symmetry; Bézier Options |
+| New: Pinpoint nudge | Select flyout > Nudge; Object actions; Nodes Options |
+| New: Step & repeat (linear, radial ring) | Select flyout > Array; Object actions |
+| New: Mirror, 2-point align, Repeat last for a selection | Object actions and the group menu (layer-level versions stay in More layer tools > Align & mirror) |
+| New: hide toolbars while drawing | On by default; View > Keep tools visible while drawing |
