@@ -117,6 +117,25 @@ public final class ObjectGroup {
         return new Result(next,follow(next,refs));
     }
     public Result move(Document d,V shift){return transform(d,ZERO,0,1,shift);}
+    /**
+     * One construction transform (mirror, two-point alignment, repeat last) on every member, in one revision. With copy the
+     * transformed copies are appended above each layer's artwork and become the group. The transform becomes the document's last.
+     */
+    public Result apply(Document d,Construction.Transform t,boolean copy){
+        requireValid(d);Document next=d;List<Ref> out=new ArrayList<>();
+        for(Ref r:refs){
+            next=ObjectEditing.apply(next,r.layer,r.shape,t,copy);
+            int index=copy?next.layers.get(r.layer).shapes.size()-1:r.shape;
+            out.add(new Ref(r.layer,index,next.layers.get(r.layer).shapes.get(index)));
+        }
+        return new Result(next,new ObjectGroup(out,offset));
+    }
+    public Result mirror(Document d,V a,V b,boolean copy){return apply(d,Construction.mirror(a,b),copy);}
+    public Result alignPoints(Document d,V a,V b,V c,V e,boolean resize,boolean copy){return apply(d,Construction.align(a,b,c,e,resize),copy);}
+    /** Members as {layer, shape} pairs, e.g. for ArrayBuilder. */
+    public List<int[]> members(){
+        List<int[]> m=new ArrayList<>();for(Ref r:refs)m.add(new int[]{r.layer,r.shape});return m;
+    }
 
     /** Copies are appended above each layer's artwork in their original relative order and become the selection. */
     public Result duplicate(Document d,V shift){

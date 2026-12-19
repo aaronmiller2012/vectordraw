@@ -51,4 +51,25 @@ public final class ObjectEditing {
         return d.shape(li,copy?-1:si,s.map(c->new Cubic(map(c.a,pivot,degrees,factor,shift),map(c.b,pivot,degrees,factor,shift),map(c.c,pivot,degrees,factor,shift),map(c.d,pivot,degrees,factor,shift)),s.width));
     }
     static V map(V p,V pivot,double degrees,double factor,V shift){return Outline.transform(pivot.add(p.sub(pivot).mul(factor)),pivot,degrees,shift);}
+    /** The transform a move/rotate/scale applies, for Repeat last; same mapping as {@link #transform}. */
+    public static Construction.Transform similarity(V pivot,double degrees,double factor,V shift){
+        return new Construction.Transform(pivot,shift,degrees,factor,false,false);
+    }
+    /**
+     * Any construction transform (mirror, two-point alignment, repeat last) on one selected object. The copy is appended above
+     * the layer's artwork. Stroke width stays fixed, as in {@link #transform}. The transform becomes the document's last.
+     */
+    public static Document apply(Document d,int li,int si,Construction.Transform t,boolean copy){
+        Shape s=editable(d,li,si).shapes.get(si);
+        Shape n=s.map(c->new Cubic(t.map(c.a),t.map(c.b),t.map(c.c),t.map(c.d)),s.width);
+        return d.shape(li,copy?-1:si,n).construction(d.construction.last(t));
+    }
+    /** Reflect the selected object across the infinite line through a and b. */
+    public static Document mirror(Document d,int li,int si,V a,V b,boolean copy){
+        return apply(d,li,si,Construction.mirror(a,b),copy);
+    }
+    /** Move source points a, b of the selected object onto targets c, e; resize allows uniform scale. */
+    public static Document alignPoints(Document d,int li,int si,V a,V b,V c,V e,boolean resize,boolean copy){
+        return apply(d,li,si,Construction.align(a,b,c,e,resize),copy);
+    }
 }

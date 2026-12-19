@@ -116,12 +116,15 @@ final class EditorChrome {
     private int dp(float n){return Math.round(n*context.getResources().getDisplayMetrics().density);}
     static void updateToolRail(LinearLayout tools,String tool,Brush.Tip tip){
         for(int i=0;i<tools.getChildCount();i++){
-            Button b=(Button)tools.getChildAt(i);String text=b.getText().toString();
+            View child=tools.getChildAt(i);
+            // The rail also holds non-button controls (039 size and opacity scrubbers): refresh them, never cast them.
+            if(!(child instanceof Button)){if(child instanceof RailScrubPill)((RailScrubPill)child).sync();else child.invalidate();continue;}
+            Button b=(Button)child;String text=b.getText().toString();
             if("finger-toggle".equals(b.getTag()))continue;if("brush-group".equals(b.getTag())){
                 boolean active="Pencil".equals(tool);String name=tip==Brush.Tip.TECHNICAL?"Tech pen":EditorModes.label("Pencil",tip).replace(" brush", "");
-                String label=active?name+" ▾":"Brushes ▾";
+                String suffix=b instanceof FlyoutRailButton?"":" ▾",label=active?name+suffix:"Brushes"+suffix;
                 if(!label.contentEquals(b.getText())||b.isSelected()!=active){b.setText(label);DarkChrome.style(b,active);DarkChrome.icon(b,new String[]{"pen","round","ink","chisel","taper"}[tip.ordinal()],active);}
-                b.setContentDescription("Brush picker, current "+name+". Hold for brush settings");continue;
+                b.setContentDescription("Brushes, current "+name+". Tap for the brush list; hold and slide to choose a nib or Settings");continue;
             }
             boolean active=WorkspaceLayout.activeRail(tool,text);
             if(b.isSelected()!=active){DarkChrome.style(b,active);String icon=WorkspaceLayout.railIcon(text);DarkChrome.icon(b,icon,active);}

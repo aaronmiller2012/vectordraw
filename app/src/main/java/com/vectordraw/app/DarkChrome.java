@@ -49,6 +49,12 @@ final class DarkChrome {
             case "undo":case "redo":if(kind.equals("redo")){c.translate(24,0);c.scale(-1,1);}lines(c,9,5,3,11,9,17);c.drawArc(3,9,21,23,-90,130,false,p);break;
             case "trash":lines(c,5,6,19,6,18,21,6,21,5,6);lines(c,3,6,21,6);lines(c,9,6,9,3,15,3,15,6);break;
             case "check":lines(c,3,12,9,18,21,5);break;
+            case "symmetry":for(int j=0;j<6;j++){int a=c.save();c.rotate(j*60,12,12);lines(c,12,12,12,2);c.restoreToCount(a);}c.drawCircle(12,12,3,p);break;
+            case "nudge":c.drawRect(9,9,15,15,p);lines(c,12,1,9,4,15,4,12,1);lines(c,12,23,9,20,15,20,12,23);lines(c,1,12,4,9,4,15,1,12);lines(c,23,12,20,9,20,15,23,12);break;
+            case "array":c.drawRect(2,14,8,20,p);c.drawRect(9,9,15,15,p);c.drawRect(16,4,22,10,p);break;
+            case "dropper":lines(c,4,20,13,11);lines(c,11,9,15,13);lines(c,13,11,18,6);c.drawCircle(19,5,2.5f,p);lines(c,4,20,3,21);break;
+            case "knife":lines(c,3,21,14,10,21,3,19,11,14,16,10,14);lines(c,3,21,10,14);break;
+            case "region":c.drawRect(3,3,21,21,p);lines(c,12,3,12,21);lines(c,3,12,12,12);break;
             case "settings":c.drawCircle(12,12,3,p);for(int j=0;j<8;j++){int a=c.save();c.rotate(j*45,12,12);lines(c,12,2,12,6);c.restoreToCount(a);}c.drawCircle(12,12,8,p);break;
             default:lines(c,4,6,20,6);lines(c,4,12,20,12);lines(c,4,18,20,18);break;
         }c.restoreToCount(s);}

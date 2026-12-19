@@ -62,6 +62,18 @@ public class PathfinderSmokeRunner extends Instrumentation {
         String name="brush-preset-smoke-"+java.util.UUID.randomUUID();android.content.Context context=getTargetContext();android.content.SharedPreferences prefs=context.getSharedPreferences(name,android.content.Context.MODE_PRIVATE);
         try{EditorPreferences preferences=new EditorPreferences(prefs);BrushPreset legacy=new BrushPreset(.8,.6,.2,.03);preferences.initBrushes(legacy);for(Brush.Tip t:Brush.Tip.values())check(preferences.brush(t).same(legacy));BrushPreset ink=new BrushPreset(2.3,.95,.4,.1);preferences.writeBrush(Brush.Tip.INK,ink);EditorPreferences reopened=new EditorPreferences(prefs);reopened.initBrushes(BrushPreset.defaults());check(reopened.brush(Brush.Tip.INK).same(ink));check(reopened.brush(Brush.Tip.ROUND).same(legacy));
             runOnMainSync(()->{android.widget.LinearLayout rail=new android.widget.LinearLayout(context);android.widget.Button brush=new android.widget.Button(context),nodes=new android.widget.Button(context);brush.setText("Brushes");brush.setTag("brush-group");nodes.setText("Nodes");rail.addView(brush);rail.addView(nodes);EditorChrome.updateToolRail(rail,"Pencil",Brush.Tip.INK);check(brush.isSelected()&&!nodes.isSelected()&&brush.getText().toString().contains("Ink"));EditorChrome.updateToolRail(rail,"Node",Brush.Tip.TECHNICAL);check(!brush.isSelected()&&nodes.isSelected());});
+            // 039 rail: flyout buttons and scrubbers mixed in one rail; updateToolRail styles buttons and refreshes scrubbers.
+            runOnMainSync(()->{android.widget.LinearLayout rail=new android.widget.LinearLayout(context);int[] ran={0};
+                FlyoutRailButton brush=new FlyoutRailButton(context,"Brushes","pen",java.util.Arrays.asList(new FlyoutRailButton.Option("Ink","ink",()->ran[0]++),new FlyoutRailButton.Option("Settings","settings",()->ran[0]+=10)),()->ran[0]+=100);brush.setTag("brush-group");
+                FlyoutRailButton shapes=new FlyoutRailButton(context,"Bézier","ink",java.util.Arrays.asList(new FlyoutRailButton.Option("Bézier","ink",()->{}),new FlyoutRailButton.Option("Rect","rect",()->{})),()->{});
+                double[] width={.65};int[] alpha={128};
+                RailScrubPill size=RailScrubPill.forWidth(context,()->"SIZE",()->width[0],n->width[0]=n,()->{},mm->{}),opacity=RailScrubPill.forOpacity(context,()->alpha[0],n->alpha[0]=n,()->{});
+                rail.addView(brush);rail.addView(size);rail.addView(shapes);rail.addView(opacity);
+                EditorChrome.updateToolRail(rail,"Pencil",Brush.Tip.INK);check(brush.isSelected()&&!shapes.isSelected()&&brush.getText().toString().contains("Ink"));
+                EditorChrome.updateToolRail(rail,"Rect",Brush.Tip.INK);check(!brush.isSelected()&&shapes.isSelected());
+                check(size.getContentDescription().toString().startsWith("Size 0.650 mm"));check(opacity.getContentDescription().toString().startsWith("Opacity 50%"));
+                width[0]=2;alpha[0]=255;EditorChrome.updateToolRail(rail,"Pencil",Brush.Tip.ROUND);check(size.getContentDescription().toString().startsWith("Size 2.000 mm")&&opacity.getContentDescription().toString().startsWith("Opacity 100%"));
+                brush.performClick();check(ran[0]==100);check(brush.isLongClickable()&&brush.options().size()==2);});
         }finally{prefs.edit().clear().commit();context.deleteSharedPreferences(name);}
         // EditorPreferences saves with apply(); without the synchronous commit above, a queued write recreated the deleted file in the app's data.
         check(!new java.io.File(context.getDataDir(),"shared_prefs/"+name+".xml").exists());

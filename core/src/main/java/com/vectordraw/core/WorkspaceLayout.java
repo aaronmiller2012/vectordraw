@@ -12,13 +12,17 @@ public final class WorkspaceLayout {
     public static int globalColumns(int width,float scale){return width>=350*font(scale)?6:3;}
     public static int contextColumns(int width,float scale,int actions){return Math.max(1,Math.min(actions,width>=360*font(scale)?4:width>=270*font(scale)?3:2));}
     public static int drawerColumns(int width,float scale){return width>=360*font(scale)?3:2;}
+    /**
+     * Rail highlight policy. The 039 rail groups tools under four hold-to-choose buttons (Bézier, Select, Eraser, Fill); a tool
+     * lights exactly one of them. Nodes, Shapes, Stencils and Pan remain valid single-tool labels for older rail layouts.
+     */
     public static boolean activeRail(String tool,String label){
         if(tool==null||label==null)return false;
         switch(label){
-            case "Bézier":return tool.equals("Pen");
-            case "Select":return tool.equals("Select");
+            case "Bézier":return tool.equals("Pen")||tool.equals("Line")||tool.equals("Rect")||tool.equals("Ellipse")||tool.equals("Trace");
+            case "Select":return tool.equals("Select")||tool.equals("Node")||tool.equals("Sample");
             case "Nodes":return tool.equals("Node");
-            case "Eraser":return tool.equals("Erase")||tool.equals("Object erase")||tool.equals("Filled erase");
+            case "Eraser":return tool.equals("Erase")||tool.equals("Object erase")||tool.equals("Filled erase")||tool.equals("Scissors")||tool.equals("Knife");
             case "Fill":return tool.equals("Fill")||tool.equals("Region fill");
             case "Shapes":return tool.equals("Line")||tool.equals("Rect")||tool.equals("Ellipse");
             case "Stencils":return tool.equals("Trace");

@@ -11,9 +11,10 @@ public final class WorkspaceLayoutGate {
             int dock=WorkspaceLayout.layerDockWidth(w,f);check(dock>=48&&dock<=114);check(w-dock-WorkspaceLayout.railWidth(f)>=92);
             for(int n=1;n<=6;n++){int c=WorkspaceLayout.contextColumns(w,f,n);check(c>=1&&c<=n&&c<=4);check(w/c>=48);}
         }
-        String[] tools={"Pen","Node","Erase","Object erase","Filled erase","Fill","Region fill","Line","Rect","Ellipse","Trace","Pan","Pencil","Knife","Sample"};
-        String[] groups={"Bézier","Nodes","Eraser","Fill","Shapes","Stencils","Pan"};
-        for(int i=0;i<tools.length;i++){int hits=0;for(String group:groups)if(WorkspaceLayout.activeRail(tools[i],group))hits++;check(hits==(i<12?1:0));}
+        // 039 rail: Brushes, Bézier, Select, Eraser, Fill (hold each for its flyout), Text, Touch. Pencil and Pan light none.
+        String[] tools={"Pen","Node","Erase","Object erase","Filled erase","Fill","Region fill","Line","Rect","Ellipse","Trace","Select","Sample","Knife","Scissors","Pan","Pencil","Move layer"};
+        String[] groups={"Bézier","Select","Eraser","Fill"};
+        for(int i=0;i<tools.length;i++){int hits=0;for(String group:groups)if(WorkspaceLayout.activeRail(tools[i],group))hits++;check(hits==(i<15?1:0));}
         check(WorkspaceLayout.globalColumns(384,1)==6);check(WorkspaceLayout.globalColumns(384,2)==3);check(WorkspaceLayout.contextColumns(384,1,4)==4);check(WorkspaceLayout.contextColumns(384,2,4)==2);
         System.out.println("WorkspaceLayoutGate PASS: "+checks+" checks");
     }

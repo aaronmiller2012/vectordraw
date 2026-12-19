@@ -94,3 +94,7 @@ check.dependsOn repeatEditsGate
 
 tasks.register('projectPointerGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.ProjectPointerGate' }
 check.dependsOn projectPointerGate
+tasks.register('symmetryGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.SymmetryGate' }
+check.dependsOn symmetryGate
+tasks.register('selectionToolsGate', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.vectordraw.core.SelectionToolsGate' }
+check.dependsOn selectionToolsGate

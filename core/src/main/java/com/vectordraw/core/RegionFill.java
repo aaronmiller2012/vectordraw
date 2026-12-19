@@ -24,5 +24,44 @@ public final class RegionFill {
         List<List<Integer>> ordered=new ArrayList<>();for(int i=0;i<nodes.size();i++){V o=nodes.get(i);List<Integer> ns=new ArrayList<>(links.get(i));ns.sort(Comparator.comparingDouble(j->Math.atan2(nodes.get(j).y-o.y,nodes.get(j).x-o.x)));ordered.add(ns);}Set<Long> seen=new HashSet<>();List<List<V>> faces=new ArrayList<>(),exteriors=new ArrayList<>();for(int i=0;i<nodes.size();i++)for(int j:ordered.get(i)){if(seen.contains(key(i,j)))continue;List<V> q=new ArrayList<>();Set<Integer> unique=new HashSet<>();boolean simple=true;int a=i,b=j;while(!seen.contains(key(a,b))){seen.add(key(a,b));q.add(nodes.get(a));simple&=unique.add(a);List<Integer> ns=ordered.get(b);int k=ns.indexOf(a);int next=ns.get((k+ns.size()-1)%ns.size());a=b;b=next;}if(a!=i||b!=j)throw new IllegalArgumentException("Ambiguous region topology");if(q.size()>=3){double signed=area(q);if(signed>EPS){if(!simple){if(inside(q,seed))throw new IllegalArgumentException("Region has a bridge or touching boundary; split it first");}else faces.add(q);}else if(signed<-EPS){exteriors.add(q);}if(faces.size()+exteriors.size()>512)throw new IllegalArgumentException("Too many bounded faces; isolate fewer paths");}}
         List<V> selected=null;for(List<V> f:faces)if(inside(f,seed)&&(selected==null||area(f)<area(selected)))selected=f;if(selected==null)throw new IllegalArgumentException(OPEN);List<List<V>> holes=new ArrayList<>();exteriors.sort((a,b)->Double.compare(Math.abs(area(b)),Math.abs(area(a))));for(List<V> f:exteriors){if(!nested(selected,f))continue;boolean enclosed=false;for(List<V> g:holes)if(nested(g,f)){enclosed=true;break;}if(!enclosed){if(new HashSet<>(f).size()!=f.size())throw new IllegalArgumentException("Touching nested boundaries; split them first");holes.add(f);}}List<Contour> contours=new ArrayList<>();contours.add(PrecisionEdit.polygon(selected).contours.get(0));for(List<V> h:holes)contours.add(PrecisionEdit.polygon(h).contours.get(0));return new Shape(contours,FillRule.EVEN_ODD,0,color,1);
     }
-    public static Document fill(Document d,int li,V p,int color){Layer l=PathEditing.editable(d,li);List<Shape> boundaries=new ArrayList<>();for(Shape s:l.shapes)if((s.stroke>>>24)!=0)boundaries.add(s);Shape face=at(boundaries,p,color);List<Shape> q=new ArrayList<>(l.shapes);int insert=0;while(insert<q.size()&&(q.get(insert).stroke>>>24)==0)insert++;q.add(insert,face);return d.layer(li,l.shapes(q));}
+    /** Bounds and filled area must agree this closely for a refill to recolour an earlier fill of the same region. */
+    public static final double SAME_REGION=1e-4;
+    /**
+     * Fill the bounded region under p. If the layer already holds an unstroked fill of that same region (bounds and area within
+     * SAME_REGION), that fill is recoloured in place, so repeated fills do not stack duplicates. A refill in the same colour
+     * returns d unchanged.
+     */
+    public static Document fill(Document d,int li,V p,int color){
+        Layer l=PathEditing.editable(d,li);List<Shape> boundaries=new ArrayList<>();for(Shape s:l.shapes)if((s.stroke>>>24)!=0)boundaries.add(s);
+        Shape face=at(boundaries,p,color);List<Shape> q=new ArrayList<>(l.shapes);
+        int same=sameRegion(q,face);
+        if(same>=0){
+            Shape old=q.get(same);if(old.fill==color&&old.gradient==null)return d;
+            q.set(same,old.withFill(color));return d.layer(li,l.shapes(q));
+        }
+        int insert=0;while(insert<q.size()&&(q.get(insert).stroke>>>24)==0)insert++;q.add(insert,face);return d.layer(li,l.shapes(q));
+    }
+    /** Topmost unstroked, filled, untexted shape matching face's contour count, bounds and area; -1 when none. */
+    static int sameRegion(List<Shape> shapes,Shape face){
+        Bounds f=face.bounds();double area=area(face);
+        for(int i=shapes.size()-1;i>=0;i--){
+            Shape s=shapes.get(i);
+            if((s.stroke>>>24)!=0||(s.fill>>>24)==0&&s.gradient==null||s.text!=null||s.contours.size()!=face.contours.size()||!s.closed)continue;
+            Bounds b=s.bounds();
+            if(Math.abs(b.minX-f.minX)>SAME_REGION||Math.abs(b.minY-f.minY)>SAME_REGION||Math.abs(b.maxX-f.maxX)>SAME_REGION||Math.abs(b.maxY-f.maxY)>SAME_REGION)continue;
+            if(Math.abs(area(s)-area)<=SAME_REGION*Math.max(1,area))return i;
+        }
+        return -1;
+    }
+    /** Even-odd filled area of the flattened contours: the outer face minus its holes for region fills. */
+    static double area(Shape s){
+        List<List<V>> rings=PrecisionEdit.flatten(s,PrecisionEdit.FLATNESS);
+        double total=0;
+        for(List<V> q:rings){
+            double a=Math.abs(area(q));boolean hole=false;
+            for(List<V> other:rings)if(other!=q&&!other.isEmpty()&&inside(other,q.get(0)))hole=!hole;
+            total+=hole?-a:a;
+        }
+        return total;
+    }
 }
